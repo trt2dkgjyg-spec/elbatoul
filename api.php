@@ -249,6 +249,13 @@ if ($route === '/api/bootstrap' && $method === 'GET') {
     ]);
 }
 
+if ($route === '/api/data' && $method === 'GET') {
+    $meta = getKv($pdo, 'site_meta') ?? [];
+    $rows = $pdo->query("SELECT * FROM projects ORDER BY pinned DESC, created_at DESC")->fetchAll();
+    $meta['projects'] = array_map('rowToProject', $rows);
+    send(200, ['ok' => true, 'data' => $meta]);
+}
+
 if ($route === '/api/meta' && $method === 'POST') {
     if (!isAuth($pdo)) send(401, ['ok' => false, 'error' => 'يرجى تسجيل الدخول']);
     $body = json_decode(file_get_contents('php://input'), true) ?? [];

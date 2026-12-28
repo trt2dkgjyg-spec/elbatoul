@@ -369,6 +369,13 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // Full site data for the main website (meta + all projects)
+    if (pathname === "/api/data" && req.method === "GET") {
+      const meta = getKv("site_meta") || {};
+      const rows = db.prepare("SELECT * FROM projects ORDER BY pinned DESC, created_at DESC").all();
+      return sendJson(res, 200, { ok: true, data: Object.assign({}, meta, { projects: rows.map(rowToProject) }) });
+    }
+
     // Save Site Metadata (Brand, About, Contact, Divisions, Services)
     if (pathname === "/api/meta" && req.method === "POST") {
       if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });

@@ -5,30 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>البتول لأعمال الألوميتال | واجهات زجاجية، ألوميتال وبرجولات ذكية</title>
   <meta name="description" content="شركة البتول لأعمال الألوميتال والواجهات الزجاجية والبرجولات الذكية والزجاج السيكوريت في مصر." />
-  <meta name="theme-color" content="#060E1B" />
+  <meta name="theme-color" content="#F8F6F2" />
   <link rel="icon" type="image/png" href="assets/logo-blue.png" />
   <link rel="apple-touch-icon" href="assets/logo-blue.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <!-- Top Kinetic Gold-Cobalt Scroll Progress -->
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Floating Dual-Tone Architectural Header -->
+  <!-- Clean Luxury Header (Transparent over Hero -> Crisp White on Scroll) -->
   <header class="site-header" id="site-header">
-    <div class="container header-bar">
+    <div class="container header-inner">
       <a href="#home" class="brand" aria-label="البتول لأعمال الألوميتال">
+        <!-- Single transparent PNG; CSS turns it crisp pure-white over dark hero and original royal blue on white header! -->
         <img src="assets/logo-blue.png" alt="البتول لأعمال الألوميتال" class="brand-logo" width="116" height="112" decoding="async" />
         <div class="brand-text">
           <strong id="header-brand-name">البتول لأعمال الألوميتال</strong>
-          <span id="header-brand-sub">ARCHITECTURAL SYSTEMS</span>
+          <span id="header-brand-sub">EL-BATOUL ARCHITECTURAL</span>
         </div>
       </a>
 
@@ -50,7 +49,7 @@
     </div>
   </header>
 
-  <!-- Mobile Navigation Drawer -->
+  <!-- Clean Mobile Slide Drawer -->
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <div class="drawer-panel">
@@ -67,129 +66,87 @@
         <a href="#contact" data-i18n="nav.showroom">تواصل معنا</a>
       </nav>
       <div class="drawer-foot">
-        <button type="button" class="btn btn-gold btn-full" id="mobile-lang-btn">English</button>
+        <button type="button" class="btn btn-outline-dark btn-full" id="mobile-lang-btn">English</button>
       </div>
     </div>
   </div>
 
   <main>
-    <!-- ================= 1. DARK CINEMATIC 3D HERO STAGE ================= -->
-    <section class="hero-stage-wrap" id="home">
-      <div class="hero-dark-canvas" id="hero-banner">
-        <!-- Animated Architectural Light Beams -->
-        <div class="hero-beams" aria-hidden="true">
-          <div class="beam beam-cobalt"></div>
-          <div class="beam beam-gold"></div>
-          <div class="hero-grid-mesh"></div>
-        </div>
+    <!-- ================= 1. CINEMATIC ARCHITECTURAL HERO ================= -->
+    <section class="hero-wrap" id="home">
+      <div class="hero-banner" id="hero-banner">
+        <!-- Crossfading Ken-Burns Slides -->
+        <div class="hero-slides" id="hero-slides"></div>
+        <div class="hero-overlay"></div>
 
-        <div class="container hero-split">
-          <!-- Kinetic Copy Side -->
-          <div class="hero-copy-col">
-            <div class="hero-kicker-pill">
-              <span class="live-gold-dot"></span>
-              <span id="hero-overline">تأسست عام 2015 • القاهرة، مصر</span>
-            </div>
-
-            <h1 class="hero-display">
-              <span class="hd-row" data-i18n="hero.titleLine1">واجهات تُشكّل</span>
-              <span class="hd-gold" data-i18n="hero.titleAccent">الضوء والمكان</span>
-              <span class="hd-row" data-i18n="hero.titleLine2">بدقة هندسية.</span>
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <span class="hero-overline" id="hero-overline">تأسست عام 2015 • القاهرة، مصر</span>
+            <h1 class="hero-title">
+              <span data-i18n="hero.titleLine1">واجهات تُشكّل</span>
+              <span class="gold-accent" data-i18n="hero.titleAccent">الضوء والمكان</span>
+              <span data-i18n="hero.titleLine2">بدقة هندسية.</span>
             </h1>
+            <p class="hero-subtitle" data-i18n="hero.subtitle"></p>
 
-            <p class="hero-lead" data-i18n="hero.subtitle"></p>
-
-            <div class="hero-actions">
-              <a href="#projects" class="btn btn-gold btn-glow">
-                <span id="hero-btn-secondary">المشاريع المنفذة</span>
-                <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </a>
-              <a href="#divisions" class="btn btn-glass-white">
+            <div class="hero-btns">
+              <a href="#divisions" class="btn btn-gold">
                 <span id="hero-btn-primary">استعراض الأقسام</span>
+              </a>
+              <a href="#projects" class="btn btn-glass-light">
+                <span id="hero-btn-secondary">المشاريع المنفذة</span>
               </a>
             </div>
           </div>
 
-          <!-- 3D Interactive Perspective Showcase Card -->
-          <div class="hero-3d-col">
-            <div class="hero-3d-rig" id="hero-3d-rig">
-              <!-- Floating 3D Depth Badge Top -->
-              <div class="depth-badge depth-top">
-                <span class="db-star">★</span>
-                <div>
-                  <strong id="hero-float-clients">+573</strong>
-                  <small id="hero-float-clients-lbl">عميل يثق بنا</small>
-                </div>
-              </div>
-
-              <!-- Main 3D Showcase Window -->
-              <div class="hero-window">
-                <div class="hero-slides" id="hero-slides"></div>
-                <div class="hero-window-scrim"></div>
-                <div class="hero-laser-bar"><i id="hero-laser"></i></div>
-
-                <div class="hero-window-caption">
-                  <div class="hwc-text">
-                    <span class="hwc-num" id="hero-active-num">01 / 12</span>
-                    <strong id="hero-active-title"></strong>
-                  </div>
-                  <button type="button" class="hwc-open" id="hero-open-div" aria-label="فتح القسم">
-                    <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Slider Controls Dock -->
-              <div class="hero-controls-dock">
-                <div class="slider-dots" id="hero-dots" role="tablist"></div>
-                <div class="slider-arrows">
-                  <button type="button" class="s-arrow" id="hero-prev" aria-label="السابق">
-                    <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                  </button>
-                  <button type="button" class="s-arrow" id="hero-next" aria-label="التالي">
-                    <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
-                </div>
-              </div>
+          <!-- Clean Minimal Slide Controls -->
+          <div class="hero-slider-bar">
+            <div class="slider-dots" id="hero-dots" role="tablist"></div>
+            <div class="slider-arrows">
+              <button type="button" class="s-arrow" id="hero-prev" aria-label="السابق">
+                <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="s-arrow" id="hero-next" aria-label="التالي">
+                <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- High-Contrast Overlapping White & Gold 4-Stat Command Bar -->
-      <div class="container stats-bridge">
-        <div class="stats-command-bar" id="hero-stats-bar"></div>
+      <!-- Overlapping Luxury White Stats Bar (Auto-Updated from Admin!) -->
+      <div class="container stats-overlap-wrap">
+        <div class="stats-bar" id="hero-stats-bar"></div>
       </div>
     </section>
 
-    <!-- Soft-Edged Deep-Navy & Gold Moving Ribbon -->
-    <div class="container ribbon-wrap">
-      <div class="kinetic-ribbon" aria-hidden="true">
-        <div class="kinetic-ribbon-track" id="ribbon-track"></div>
+    <!-- Soft-Edged Smooth Architectural Ribbon -->
+    <div class="container ribbon-outer">
+      <div class="soft-ribbon" aria-hidden="true">
+        <div class="soft-ribbon-track" id="ribbon-track"></div>
       </div>
     </div>
 
-    <!-- ================= 2. LIGHT STAGE: ABOUT COMPANY & FOUNDING ================= -->
-    <section class="section section-light" id="about">
+    <!-- ================= 2. ABOUT THE COMPANY & FOUNDING ================= -->
+    <section class="section" id="about">
       <div class="container">
-        <div class="about-grid">
-          <div class="about-visual reveal">
-            <div class="about-gold-frame" aria-hidden="true"></div>
-            <div class="about-photo-box tilt-card">
+        <div class="about-split">
+          <div class="about-media reveal">
+            <div class="about-img-card">
               <img id="about-img" src="" alt="البتول لأعمال الألوميتال" loading="lazy" decoding="async" />
             </div>
-            <div class="founded-crest">
+            <div class="est-badge">
               <small id="about-founded-badge">تأسست الشركة عام</small>
               <strong id="about-founded-year">2015</strong>
             </div>
           </div>
 
-          <div class="about-content reveal">
-            <span class="eyebrow-pill" data-i18n="aboutSection.eyebrow">تعريف الشركة ونشأتها</span>
-            <h2 class="sec-heading" id="about-title"></h2>
-            <div class="about-prose" id="about-bio"></div>
+          <div class="about-text reveal">
+            <span class="section-tag" data-i18n="aboutSection.eyebrow">تعريف الشركة ونشأتها</span>
+            <h2 class="section-title" id="about-title"></h2>
+            <div class="about-paragraphs" id="about-bio"></div>
 
-            <div class="vision-card" id="about-vision-wrap">
+            <div class="vision-quote" id="about-vision-wrap">
               <strong id="about-vision-title"></strong>
               <p id="about-vision-body"></p>
             </div>
@@ -198,173 +155,164 @@
       </div>
     </section>
 
-    <!-- ================= 3. DARK NAVY STAGE: 12 3D-TILT PHOTO DIVISIONS ================= -->
-    <section class="section section-dark-navy" id="divisions">
-      <div class="dark-glow-bg" aria-hidden="true"></div>
+    <!-- ================= 3. THE 12 DIVISIONS (LUXURY PHOTO CARDS) ================= -->
+    <section class="section section-sand" id="divisions">
       <div class="container">
-        <div class="sec-header-row reveal">
+        <div class="section-header reveal">
           <div>
-            <span class="eyebrow-pill gold-on-dark" id="div-tag-label">الأقسام المتخصصة</span>
-            <h2 class="sec-heading text-white" data-i18n="divisions.title">تخصصات متكاملة.. بداخل كل قسم سجل أعمال خاص</h2>
+            <span class="section-tag" id="div-tag-label">الأقسام المتخصصة</span>
+            <h2 class="section-title" data-i18n="divisions.title">تخصصات متكاملة.. بداخل كل قسم سجل أعمال خاص</h2>
           </div>
-          <p class="sec-sub text-silver" data-i18n="divisions.subtitle"></p>
+          <p class="section-desc" data-i18n="divisions.subtitle"></p>
         </div>
 
-        <div class="divisions-3d-grid" id="divisions-grid"></div>
+        <div class="divisions-grid" id="divisions-grid"></div>
       </div>
     </section>
 
-    <!-- ================= 4. LIGHT STAGE: ENGINEERING SERVICES ================= -->
-    <section class="section section-light" id="services">
+    <!-- ================= 4. SERVICES ================= -->
+    <section class="section" id="services">
       <div class="container">
-        <div class="sec-header-row reveal">
+        <div class="section-header reveal">
           <div>
-            <span class="eyebrow-pill" data-i18n="services.eyebrow">منظومة الخدمات</span>
-            <h2 class="sec-heading" data-i18n="services.title">خدمات هندسية متكاملة من المعاينة حتى التسليم والضمان</h2>
+            <span class="section-tag" data-i18n="services.eyebrow">منظومة الخدمات</span>
+            <h2 class="section-title" data-i18n="services.title">خدمات هندسية متكاملة من المعاينة حتى التسليم والضمان</h2>
           </div>
-          <p class="sec-sub" data-i18n="services.subtitle"></p>
+          <p class="section-desc" data-i18n="services.subtitle"></p>
         </div>
 
-        <div class="services-3d-grid" id="services-grid"></div>
+        <div class="services-grid" id="services-grid"></div>
       </div>
     </section>
 
-    <!-- ================= 5. CONTRAST STAGE: EXECUTED PROJECTS (500+ SCALABLE, 3 PER ROW, 4 PHOTOS + <=50S VIDEO) ================= -->
-    <section class="section section-alabaster" id="projects">
+    <!-- ================= 5. EXECUTED PROJECTS (3 SIDE-BY-SIDE ON DESKTOP) ================= -->
+    <section class="section section-sand" id="projects">
       <div class="container">
-        <div class="sec-header-row reveal">
+        <div class="section-header reveal">
           <div>
-            <span class="eyebrow-pill" data-i18n="projects.eyebrow">سجل الإنجازات الموثق</span>
-            <h2 class="sec-heading" data-i18n="nav.projects">المشاريع المنفذة</h2>
+            <span class="section-tag" data-i18n="projects.eyebrow">سجل الإنجازات</span>
+            <h2 class="section-title" data-i18n="projects.title">المشاريع المنفذة</h2>
           </div>
-          <p class="sec-sub" id="projects-sub-dynamic"></p>
+          <p class="section-desc" data-i18n="projects.subtitle"></p>
         </div>
 
-        <div class="projects-command-bar reveal">
-          <div class="filter-pills" id="project-filters" role="tablist"></div>
-          <div class="live-search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
-            <input type="search" id="project-search" placeholder="ابحث في المشاريع بالاسم أو المنطقة..." />
+        <div class="projects-toolbar reveal">
+          <div class="filter-tabs" id="project-filters" role="tablist"></div>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="search" id="project-search" placeholder="ابحث باسم المشروع أو المنطقة..." />
           </div>
         </div>
 
-        <!-- Strictly 3 Projects Side-by-Side on Desktop! -->
-        <div class="projects-3d-grid" id="projects-grid"></div>
-        <div class="empty-state hidden" id="projects-empty"></div>
-
-        <!-- Fast Pagination / Load More Bar for 500+ Projects -->
-        <div class="projects-pagination-bar hidden" id="projects-more-wrap">
-          <span class="pag-counter" id="projects-showing-lbl"></span>
-          <button type="button" class="btn btn-navy btn-lg" id="projects-load-more-btn">
-            <span id="load-more-txt">عرض المزيد من المشاريع المنفذة</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-          </button>
-        </div>
+        <!-- Strictly 3 Projects Per Row on Desktop, 2 on Tablet, 1 on Mobile -->
+        <div class="projects-grid" id="projects-grid"></div>
+        <div class="empty-box hidden" id="projects-empty"></div>
       </div>
     </section>
 
-    <!-- ================= 6. CONTACT US: SHOWROOM + UNIFIED DEEP-NAVY & GOLD COMMAND FOOTER ================= -->
-    <section class="section section-light contact-section" id="contact">
+    <!-- ================= 6. CONTACT US: SHOWROOM + UNIFIED OFFICIAL CHANNELS ================= -->
+    <section class="section contact-section" id="contact">
       <div class="container">
-        <div class="sec-header-row reveal">
+        <div class="section-header reveal">
           <div>
-            <span class="eyebrow-pill" data-i18n="nav.showroom">تواصل معنا</span>
-            <h2 class="sec-heading" data-i18n="contact.title">تفضل بزيارة معرضنا أو تواصل معنا مباشرة</h2>
+            <span class="section-tag" data-i18n="nav.showroom">تواصل معنا</span>
+            <h2 class="section-title" data-i18n="contact.title">تفضل بزيارة معرضنا أو تواصل معنا مباشرة</h2>
           </div>
-          <p class="sec-sub" data-i18n="contact.subtitle"></p>
+          <p class="section-desc" data-i18n="contact.subtitle"></p>
         </div>
 
-        <!-- Showroom Map + Quick Quote Form (Saves directly to Admin Inbox + WhatsApp!) -->
-        <div class="showroom-inquiry-grid reveal">
-          <div class="showroom-box">
-            <div class="showroom-head">
-              <div class="sh-top-line">
-                <span class="gold-tag" data-i18n="contact.showroomBadge">لوكيشن المعرض</span>
-                <a href="#" target="_blank" rel="noopener noreferrer" class="map-open-link" id="showroom-map-btn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <!-- Showroom Map + Quick Quote Form -->
+        <div class="showroom-form-split reveal">
+          <div class="showroom-card">
+            <div class="showroom-info">
+              <div class="showroom-top">
+                <span class="gold-pill" data-i18n="contact.showroomBadge">لوكيشن المعرض</span>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="map-direct-link" id="showroom-map-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                   <span data-i18n="contact.openMapBtn">فتح في خرائط جوجل</span>
                 </a>
               </div>
               <h3 id="showroom-title"></h3>
               <p id="showroom-address"></p>
-              <div class="hours-pill">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v5.5l3.5 2"/></svg>
+              <div class="hours-strip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v5.5l3.5 2"/></svg>
                 <span><small data-i18n="contact.hoursLabel">مواعيد العمل</small>: <strong id="showroom-hours"></strong></span>
               </div>
             </div>
-            <div class="showroom-map-wrap">
+            <div class="showroom-map">
               <iframe id="showroom-map-iframe" title="موقع معرض البتول" src="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
           </div>
 
-          <form class="inquiry-box" id="inquiry-form">
+          <form class="quote-card" id="inquiry-form">
             <h3 data-i18n="contact.formTitle">أرسل طلب مقايسة أو معاينة</h3>
-            <div class="form-2col">
-              <div class="f-group">
+            <div class="form-row">
+              <div class="form-group">
                 <label for="inq-name" data-i18n="contact.formName">الاسم بالكامل</label>
                 <input type="text" id="inq-name" autocomplete="name" required />
               </div>
-              <div class="f-group">
+              <div class="form-group">
                 <label for="inq-phone" data-i18n="contact.formPhone">رقم الموبايل</label>
                 <input type="tel" id="inq-phone" dir="ltr" autocomplete="tel" required />
               </div>
             </div>
-            <div class="form-2col">
-              <div class="f-group">
+            <div class="form-row">
+              <div class="form-group">
                 <label for="inq-division" data-i18n="contact.formDivision">القسم المطلوب</label>
                 <select id="inq-division"></select>
               </div>
-              <div class="f-group">
+              <div class="form-group">
                 <label for="inq-location" data-i18n="contact.formLocation">منطقة / مدينة المشروع</label>
                 <input type="text" id="inq-location" required />
               </div>
             </div>
-            <div class="f-group">
+            <div class="form-group">
               <label for="inq-notes" data-i18n="contact.formNotes">تفاصيل المقاسات أو الأعمال المطلوبة</label>
               <textarea id="inq-notes" rows="3" required></textarea>
             </div>
-            <div class="lead-saved-msg hidden" id="lead-saved-msg"></div>
-            <div class="form-actions">
+            <div class="form-btns">
               <button type="submit" class="btn btn-navy">
                 <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;"><path d="M12.03 2a9.95 9.95 0 0 0-8.49 15.17L2 22l4.98-1.49A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.02-1.31-4.99-4.37-5.14-4.57-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.22 1.06-2.52.27-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.26.62.88 2.13.95 2.28.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.16 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.58.35.07.12.07.72-.17 1.4Z"/></svg>
                 <span data-i18n="contact.formSendWa">إرسال الطلب عبر واتساب</span>
               </button>
-              <button type="button" class="btn btn-outline-navy" id="inq-mail-btn" data-i18n="contact.formSendMail">حفظ وإرسال عبر البريد</button>
+              <button type="button" class="btn btn-outline-dark" id="inq-mail-btn" data-i18n="contact.formSendMail">إرسال عبر البريد الإلكتروني</button>
             </div>
           </form>
         </div>
 
-        <!-- GRAND UNIFIED CONTACT, SOCIALS, IDENTITY & COPYRIGHT MONOLITH AT PAGE END -->
-        <footer class="unified-command-footer reveal">
-          <div class="ucf-aura" aria-hidden="true"></div>
-
-          <div class="ucf-top">
-            <div class="ucf-brand">
-              <img src="assets/logo-blue.png" alt="البتول" class="ucf-white-logo" loading="lazy" decoding="async" />
+        <!-- UNIFIED LUXURY FOOTER CARD: All Official Channels, Socials, Identity & Copyright in ONE Place -->
+        <footer class="unified-footer-card reveal">
+          <div class="uf-top">
+            <div class="uf-identity">
+              <!-- Transparent logo turned pure crisp white via CSS filter (NO black background!) -->
+              <img src="assets/logo-blue.png" alt="البتول" class="uf-white-logo" loading="lazy" decoding="async" />
               <div>
-                <span class="ucf-kicker" id="uf-kicker">جميع قنوات التواصل الرسمية في مكان واحد</span>
+                <span class="uf-kicker" id="uf-kicker">جميع قنوات التواصل الرسمية في مكان واحد</span>
                 <h3 id="footer-name">البتول لأعمال الألوميتال</h3>
-                <p class="ucf-slogan" id="footer-slogan">هندسة الواجهات الزجاجية والألوميتال والبرجولات الذكية</p>
-                <p class="ucf-sub" id="uf-sub">تواصل معنا مباشرة عبر الواتساب، الموبايل، الخط الأرضي، الجيميل، أو تابعنا على منصات السوشيال ميديا</p>
+                <p class="uf-slogan" id="footer-slogan">هندسة الواجهات الزجاجية والألوميتال والبرجولات الذكية</p>
+                <p class="uf-sub" id="uf-sub">تواصل معنا مباشرة عبر الواتساب، الموبايل، الخط الأرضي، الجيميل، أو تابعنا على منصات السوشيال ميديا</p>
               </div>
             </div>
 
-            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-glow ucf-wa-cta" id="uf-wa-btn">
-              <svg viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px;"><path d="M12.03 2a9.95 9.95 0 0 0-8.49 15.17L2 22l4.98-1.49A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.02-1.31-4.99-4.37-5.14-4.57-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.22 1.06-2.52.27-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.26.62.88 2.13.95 2.28.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.16 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.58.35.07.12.07.72-.17 1.4Z"/></svg>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold uf-wa-btn" id="uf-wa-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:19px;height:19px;"><path d="M12.03 2a9.95 9.95 0 0 0-8.49 15.17L2 22l4.98-1.49A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.02-1.31-4.99-4.37-5.14-4.57-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.22 1.06-2.52.27-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.26.62.88 2.13.95 2.28.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.16 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.58.35.07.12.07.72-.17 1.4Z"/></svg>
               <span data-i18n="contact.whatsappAction">ابدأ المحادثة الآن</span>
             </a>
           </div>
 
-          <div class="ucf-numbers-grid" id="uf-numbers-grid"></div>
+          <!-- Direct Phones, Landline & Gmail -->
+          <div class="uf-numbers-grid" id="uf-numbers-grid"></div>
 
-          <div class="ucf-socials-wrap">
-            <span class="ucf-soc-title" data-i18n="contact.socialsTitle">تابع أعمالنا يومياً على المنصات الرسمية</span>
-            <div class="ucf-socials-row" id="uf-socials-list"></div>
+          <!-- Official Social Platforms -->
+          <div class="uf-socials-row">
+            <span class="uf-socials-lbl" data-i18n="contact.socialsTitle">تابع أعمالنا يومياً على المنصات الرسمية</span>
+            <div class="uf-socials-list" id="uf-socials-list"></div>
           </div>
 
-          <div class="ucf-bottom">
+          <!-- Integrated Copyright & Admin -->
+          <div class="uf-bottom">
             <span>&copy; <span id="year-num">2026</span> <strong id="footer-copy-brand">البتول لأعمال الألوميتال</strong>. <span data-i18n="contact.rights">جميع الحقوق محفوظة.</span></span>
-            <a href="admin.html" class="ucf-admin-pill">Admin Studio</a>
+            <a href="admin.html" class="uf-admin">Admin</a>
           </div>
         </footer>
       </div>
@@ -382,7 +330,7 @@
       <div class="album-body">
         <div class="album-intro">
           <div>
-            <span class="eyebrow-pill" id="dm-tag"></span>
+            <span class="section-tag" id="dm-tag"></span>
             <h2 id="dm-title"></h2>
             <p id="dm-summary"></p>
           </div>
@@ -397,7 +345,7 @@
     </div>
   </div>
 
-  <!-- ================= PROJECT CINEMA VIEWER (MAX 4 PHOTOS + 1 VIDEO <= 50S) ================= -->
+  <!-- ================= PROJECT GALLERY & VIDEO MODAL (MAX 6 PHOTOS + 1 VIDEO) ================= -->
   <div class="modal-overlay hidden" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
     <div class="modal-backdrop" id="pm-backdrop"></div>
     <div class="project-sheet">
@@ -409,7 +357,7 @@
               <button type="button" class="pm-switch is-active" id="pm-tab-photos">معرض الصور</button>
               <button type="button" class="pm-switch hidden" id="pm-tab-video">فيديو المشروع</button>
             </div>
-            <span class="pm-counter" id="pm-counter">1 / 4</span>
+            <span class="pm-counter" id="pm-counter">1 / 6</span>
           </div>
 
           <div class="pm-stage" id="pm-photo-stage">
@@ -423,12 +371,11 @@
           </div>
 
           <div class="pm-video-box hidden" id="pm-video-stage"></div>
-          <!-- 4-Slot Thumbnail Strip -->
-          <div class="pm-thumbs-4" id="pm-thumbs"></div>
+          <div class="pm-thumbs" id="pm-thumbs"></div>
         </div>
 
         <div class="pm-details-side">
-          <span class="eyebrow-pill" id="pm-sector"></span>
+          <span class="section-tag" id="pm-sector"></span>
           <h2 id="pm-title"></h2>
           <div class="pm-meta">
             <div><small data-i18n="projects.locationLabel">الموقع</small><strong id="pm-loc"></strong></div>
