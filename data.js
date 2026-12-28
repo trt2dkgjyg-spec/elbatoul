@@ -1,779 +1,909 @@
-/* El-Batoul for Aluminum Works — Complete Structured Bilingual Content (EN & AR) */
+/* El-Batoul for Aluminum Works — Auto-synced Bilingual CMS Data (AR & EN) */
 window.ELBATOUL_DATA = {
-  brand: {
-    nameEn: "El-Batoul for Aluminum Works",
-    nameAr: "البتول لأعمال الألوميتال",
-    shortEn: "ELBATOUL",
-    shortAr: "البتول",
-    email: "elbatoulalumitalworks@gmail.com",
-    phones: ["+20 1109731916", "+20 1109732015"],
-    whatsappNumber: "201109731916",
-    addressEn: "Zahraa El Maadi, Section 13, Property No. 4, Block 88, Cairo, Egypt",
-    addressShortEn: "Zahraa El Maadi, Sec. 13, Cairo",
-    addressAr: "زهراء المعادي، الشطر 13، عقار رقم 4، بلوك 88، القاهرة، مصر",
-    addressShortAr: "زهراء المعادي، الشطر 13، القاهرة",
-    mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3456.325743444042!2d31.31604387555088!3d29.97006717496119!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjnCsDU4JzEyLjIiTiAzMcKwMTknMDcuMCJF!5e0!3m2!1sen!2seg!4v1737486492200!5m2!1sen!2seg",
-    mapDirectUrl: "https://www.google.com/maps?q=29.970067,31.316044",
-    socials: [
-      { id: "facebook", label: "Facebook", url: "https://www.facebook.com/share/1CNZuV4tCN/?mibextid=wwXIfr" },
-      { id: "instagram", label: "Instagram", url: "https://www.instagram.com/elbatoulforalumital/" },
-      { id: "youtube", label: "YouTube", url: "https://www.youtube.com/channel/UCOhCSHUaxmFcdatTD0CDqhw" },
-      { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@elbatoul.alumital?_r=1&_t=ZS-9BoJpYbkbhq" },
-      { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/essam-saber-744013453/" },
-      { id: "x", label: "X (Twitter)", url: "https://x.com/batoulalumital" }
-    ]
+  "brand": {
+    "nameAr": "البتول لأعمال الألوميتال",
+    "nameEn": "El-Batoul for Aluminum Works",
+    "sloganAr": "هندسة الواجهات الزجاجية والألوميتال والبرجولات الذكية",
+    "sloganEn": "Architectural Aluminum, Glazing & Smart Pergola Engineering",
+    "yearsExperience": "11+",
+    "autoYearsFromFounding": true,
+    "previousProjectsOffset": 90,
+    "happyClientsCount": "573",
+    "clientsPlus": true,
+    "divisionsCount": "12"
   },
-
-  ui: {
-    en: {
-      nav: {
-        home: "Home",
-        about: "About Us",
-        divisions: "Divisions",
-        services: "Our Services",
-        projects: "Our Projects",
-        highlights: "Updates",
-        contact: "Contact Us",
-        cta: "Request Quote"
+  "about": {
+    "foundedYear": "2015",
+    "foundedBadgeAr": "تأسست الشركة عام",
+    "foundedBadgeEn": "ESTABLISHED IN",
+    "titleAr": "تعريف بشركة البتول ومسيرة التأسيس",
+    "titleEn": "About El-Batoul & Our Founding Story",
+    "bioAr": "نشأت شركة البتول لأعمال الألوميتال والأنظمة الزجاجية برؤية هندسية واضحة تهدف إلى الارتقاء بمعايير الواجهات المعمارية، قطاعات الألومنيوم والـ UPVC، البرجولات الذكية، والزجاج السيكوريت في السوق المصري. منذ انطلاقتنا، اعتمدنا على دمج الخامات القياسية المعتمدة مع أحدث تقنيات التصنيع والأتمتة لتقديم حلول معمارية تجمع بين الفخامة البصرية، العزل الفائق، والاستدامة في كبرى المشروعات السكنية والتجارية والمؤسسية.",
+    "bioEn": "Founded with a clear architectural engineering vision, El-Batoul for Aluminum Works emerged to redefine structural glazing, architectural aluminum, smart bioclimatic pergolas, and tempered Securit glass across Egypt. Since inception, we have combined certified alloys and European motorization with precision fabrication to deliver enduring elegance, thermal-acoustic insulation, and turnkey reliability for landmark residential, commercial, and institutional developments.",
+    "visionTitleAr": "رؤيتنا ومعاييرنا الهندسية",
+    "visionTitleEn": "Our Engineering Vision & Standards",
+    "visionAr": "الالتزام التام بالدقة الهندسية من مرحلة الرفع المساحي بالليزر وحتى التركيب والضمان، لنكون الشريك المعماري الأول للمطورين والأفراد الباحثين عن الجودة غير التقليدية.",
+    "visionEn": "Uncompromising precision from laser site survey to certified installation and warranty — serving as the premier architectural partner for discerning clients and developers.",
+    "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+  },
+  "contact": {
+    "mobile1": "+20 1109731916",
+    "mobile2": "+20 1109732015",
+    "landline": "02 27540000",
+    "whatsapp": "201109731916",
+    "gmail": "elbatoulalumitalworks@gmail.com",
+    "facebook": "https://www.facebook.com/share/1CNZuV4tCN/?mibextid=wwXIfr",
+    "instagram": "https://www.instagram.com/elbatoulforalumital/",
+    "tiktok": "https://www.tiktok.com/@elbatoul.alumital?_r=1&_t=ZS-9BoJpYbkbhq",
+    "showroomTitleAr": "المعرض والمقر الرئيسي — القاهرة",
+    "showroomTitleEn": "Main Showroom & Headquarters — Cairo",
+    "showroomAddressAr": "زهراء المعادي، الشطر 13، عقار رقم 4، بلوك 88، القاهرة، مصر",
+    "showroomAddressEn": "Zahraa El Maadi, Section 13, Property No. 4, Block 88, Cairo, Egypt",
+    "showroomHoursAr": "يومياً من 10:00 صباحاً حتى 10:00 مساءً",
+    "showroomHoursEn": "Daily from 10:00 AM to 10:00 PM",
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3456.325743444042!2d31.31604387555088!3d29.97006717496119!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjnCsDU4JzEyLjIiTiAzMcKwMTknMDcuMCJF!5e0!3m2!1sen!2seg!4v1737486492200!5m2!1sen!2seg",
+    "mapDirectUrl": "https://www.google.com/maps?q=29.970067,31.316044"
+  },
+  "ui": {
+    "ar": {
+      "nav": {
+        "home": "الرئيسية",
+        "about": "عن الشركة",
+        "divisions": "الأقسام",
+        "services": "خدماتنا",
+        "projects": "المشاريع المنفذة",
+        "showroom": "تواصل معنا"
       },
-      hero: {
-        badge: "9+ Years of Architectural Precision • Egypt",
-        title: "Architectural Aluminum, Tempered Glass & Smart Pergola Engineering",
-        subtitle: "Integrated, high-precision solutions in aluminum systems, roller shutters, acrylic shower cabins, curtain wall glass facades, motorized pergolas, and Securit tempered glass — engineered for luxury residences, clubs, universities, and landmark developments across Egypt.",
-        ctaPrimary: "Explore 20+ Systems & Services",
-        ctaSecondary: "Browse 38 Executed Projects",
-        blueprintLabel: "INTERACTIVE ARCHITECTURAL ELEVATION",
-        hotspots: [
-          {
-            id: "curtain",
-            tab: "Curtain Walls",
-            code: "SYS-01",
-            title: "Cladding & Curtain Wall Facades",
-            spec: "Structural & stick-system glazing, thermal-break aluminum profiles, UV-resistant ACP cladding, acoustic & weather-tight sealing."
-          },
-          {
-            id: "pergola",
-            tab: "Smart Pergolas",
-            code: "SYS-02",
-            title: "Smart Louver & Motorized Pergolas",
-            spec: "Motorized bioclimatic louvers, retractable glass & leather roofs, integrated LED perimeter channels, rain-drainage columns."
-          },
-          {
-            id: "glass",
-            tab: "Tempered Glass",
-            code: "SYS-03",
-            title: "Securit, Folding & Guillotine Glass",
-            spec: "10–12mm tempered Securit glass, vertical motorized guillotine walls, panoramic skylight roofs, stainless steel & glass handrails."
-          },
-          {
-            id: "shutters",
-            tab: "UPVC & Shutters",
-            code: "SYS-04",
-            title: "Shutters, UPVC & Pool Automation",
-            spec: "Insulated motorized roller shutters, German-grade UPVC thermal/sound windows, and motorized swimming pool safety covers."
-          }
+      "aboutSection": {
+        "eyebrow": "تعريف الشركة ونشأتها",
+        "pillars": [
+          "خامات وقطاعات معتمدة قياسياً",
+          "إشراف هندسي وتنفيذ في كافة المحافظات",
+          "ضمان شامل وخدمة ما بعد البيع"
         ]
       },
-      about: {
-        eyebrow: "WHO WE ARE ?",
-        title: "About Al-Batoul",
-        description: "We are a company specializing in aluminum works, roller shutters, shower cabins, as well as glass facades, pergolas, and tempered glass. We are committed to delivering the highest standards of quality and precision to meet our clients' needs in all our projects. Our company stands out by utilizing the latest technologies and high-quality raw materials to ensure integrated and modern solutions that cater to all tastes and spaces. Customer satisfaction is our top priority, achieved through innovative designs and professional execution services that fulfill their aspirations.",
-        pillars: [
-          { title: "Distinction", desc: "Precision engineering & bespoke finishes across residential, commercial, and institutional projects." },
-          { title: "Transparency", desc: "Clear technical specifications, honest timelines, and direct project communication." },
-          { title: "Creativity", desc: "Modern motorized and architectural solutions tailored to elevate every indoor and outdoor space." }
-        ],
-        yearsNum: "9+",
-        yearsLabel: "Years of Experience",
-        standardsTitle: "Engineering & Execution Standards",
-        standards: [
-          "Commitment to the highest environment, health and safety standards.",
-          "Commitment to continuous improvement, professionalism and sustainability.",
-          "All aluminum doors and windows across all architectural sectors."
-        ]
+      "hero": {
+        "eyebrow": "القاهرة، مصر",
+        "titleLine1": "واجهات تُشكّل",
+        "titleAccent": "الضوء والمكان",
+        "titleLine2": "بدقة هندسية.",
+        "subtitle": "نصمم وننفذ الواجهات الزجاجية، قطاعات الألومنيوم، الزجاج السيكوريت، والبرجولات المتحركة للمباني السكنية والتجارية والمؤسسات الكبرى في مصر.",
+        "ctaDivisions": "استكشف الـ 12 قسماً وأعمالنا",
+        "ctaProjects": "جولة في المشاريع المنفذة",
+        "scrollHint": "مرّر لاستكشاف الأقسام",
+        "statYears": "سنوات خبرة هندسية",
+        "statProjects": "مشروعاً ومعلماً منفذاً",
+        "statDivisions": "قسماً معمارياً متخصصاً",
+        "statClients": "عميلاً يثق بالبتول"
       },
-      divisionsSection: {
-        eyebrow: "OUR PRODUCT DIVISIONS",
-        title: "Four Core Architectural Sectors",
-        subtitle: "Select any division to filter our complete engineering catalog below.",
-        exploreBtn: "Filter Systems"
+      "divisions": {
+        "eyebrow": "أقسام الشركة الـ 12",
+        "title": "تخصصات متكاملة.. بداخل كل قسم سجل أعمال خاص",
+        "subtitle": "اضغط على أي قسم من الأقسام الـ 12 لاستعراض نماذج الشغل المنفذ، التفاصيل الفنية، وصور الأعمال الواقعية داخل القسم.",
+        "openGalleryBtn": "عرض أعمال القسم",
+        "worksCountUnit": "أعمال معروضة",
+        "drawerAllLabel": "التنقل السريع بين الـ 12 قسماً",
+        "drawerWorksHeading": "نماذج الأعمال المنفذة في هذا القسم",
+        "drawerInquireBtn": "استفسر عن أعمال هذا القسم",
+        "drawerEmpty": "سيتم إضافة صور أعمال جديدة لهذا القسم قريباً."
       },
-      stats: [
-        { value: 97, suffix: "+", label: "Executed Projects", icon: "building" },
-        { value: 573, suffix: "+", label: "Satisfied Clients", icon: "clients" },
-        { value: 9, suffix: "+", label: "Years of Experience", icon: "award" },
-        { value: 36, suffix: "+", label: "Customer Reviews", icon: "star" }
-      ],
-      features: {
-        eyebrow: "WHY CHOOSE US ?",
-        title: "Built on Reliability, Precision & Modern Technology",
-        reasons: [
-          "Extensive expertise in aluminum works and glass solutions.",
-          "Utilizing the latest technologies and the best materials to ensure high quality.",
-          "Offering innovative designs and customized solutions to suit all needs.",
-          "Commitment to delivery timelines and precision standards.",
-          "A proven track record of successful projects."
-        ],
-        tabs: {
-          mission: {
-            label: "Our Mission",
-            title: "Our Mission",
-            body: "Our mission is to provide innovative and modern solutions in aluminum works, roller shutters, shower cabins, glass facades, pergolas, and tempered glass. We strive for excellence by offering high-quality products and professional services that meet customer needs and reflect their aspirations. We are dedicated to using the best materials and advanced technologies to ensure precision, beauty, and functionality in every project. Additionally, we aim to build long-term partnerships with our clients by focusing on delivering customized and innovative solutions that add exceptional value to every space."
-          },
-          vision: {
-            label: "Our Vision",
-            title: "Our Vision",
-            body: "We aspire to be a leading company in aluminum works and all glass and pergola solutions, by providing products and services that combine high quality and modern design."
-          },
-          goals: {
-            label: "Our Goals",
-            title: "Our Strategic Goals",
-            items: [
-              "To be the top choice for clients in the field of aluminum works and tempered glass solutions.",
-              "To offer innovative solutions that combine beauty, durability, and functionality.",
-              "To achieve customer satisfaction by delivering high-quality services and modern designs.",
-              "To build long-term relationships with our clients."
-            ]
-          }
-        }
+      "services": {
+        "eyebrow": "منظومة الخدمات",
+        "title": "خدمات هندسية متكاملة من المعاينة حتى التسليم والضمان",
+        "subtitle": "لا نكتفي بتوريد القطاعات، بل نقود رحلة المشروع بالكامل بدقة هندسية تضمن مطابقة التنفيذ لأعلى المواصفات القياسية.",
+        "ctaBottom": "تواصل مع الفريق الهندسي في أسفل الصفحة"
       },
-      servicesSection: {
-        eyebrow: "OUR COMPLETE SERVICES",
-        title: "Specialized Aluminum, Glass & Outdoor Automation Systems",
-        subtitle: "Explore all architectural services engineered and installed by El-Batoul. Click any system for technical specs or an instant quote.",
-        searchPlaceholder: "Search services (e.g., pergola, skylight, shutter, shower)...",
-        allLabel: "All Systems",
-        detailsBtn: "Specifications",
-        quoteBtn: "Request Quote",
-        emptyMsg: "No matching services found. Try another keyword."
+      "projects": {
+        "eyebrow": "ركن المشاريع المنفذة",
+        "title": "مشاريع موثقة بالصور والفيديو في أرقى معالم مصر",
+        "subtitle": "استعرض سجل مشاريعنا في الجامعات، الأندية، المولات، والمنتجعات الساحلية — كل مشروع مزود بمعرض صور (حتى 6 صور) وفيديو توثيقي.",
+        "allFilter": "كل المشاريع",
+        "searchPlaceholder": "ابحث باسم المشروع أو المنطقة...",
+        "photosBadge": "صور",
+        "videoBadge": "فيديو",
+        "noVideoBadge": "معرض صور",
+        "openProjectBtn": "مشاهدة الصور والفيديو",
+        "tabPhotos": "معرض الصور",
+        "tabVideo": "فيديو المشروع",
+        "projectSpecsTitle": "تفاصيل ونطاق المشروع",
+        "locationLabel": "الموقع",
+        "sectorLabel": "القطاع",
+        "scopeLabel": "الأقسام المنفذة",
+        "emptyMsg": "لا توجد مشاريع مطابقة لبحثك الحالي."
       },
-      projectsSection: {
-        eyebrow: "PROVEN TRACK RECORD",
-        title: "38 Landmark Projects Delivered Across Egypt",
-        subtitle: "From New Cairo universities and royal clubs to Ain Sokhna resorts, North Coast compounds, and national institutions.",
-        searchPlaceholder: "Search projects by name or city (e.g., Wadi Degla, Sokhna, Maadi, Police)...",
-        viewGrid: "Cards",
-        viewList: "Index Table",
-        allLabel: "All Projects",
-        emptyMsg: "No projects match your filter."
-      },
-      clientsSection: {
-        eyebrow: "OUR CLIENTS & HIGHLIGHTS",
-        title: "Trusted by Leading Developers, Clubs & Institutions",
-        blogTitle: "Latest Project Highlights",
-        readMore: "Read More"
-      },
-      contactSection: {
-        eyebrow: "CONTACT US",
-        title: "Let's Engineer Your Next Project",
-        subtitle: "You will be answered promptly by our engineering & estimation team.",
-        addressLabel: "Headquarters",
-        callLabel: "Call Us Directly",
-        emailLabel: "Email Us",
-        mapBtn: "Open on Google Maps",
-        formTitle: "Send an Inquiry / Request a Site Survey",
-        nameLabel: "Full Name",
-        emailFieldLabel: "Email Address",
-        phoneLabel: "Phone / WhatsApp Number",
-        serviceFieldLabel: "Interested Service / System",
-        subjectLabel: "Project Location / Subject",
-        messageLabel: "Dimensions, Scope & Details",
-        submitBtn: "Send Inquiry",
-        whatsappBtn: "Send via WhatsApp",
-        newsletterTitle: "Subscribe Now",
-        newsletterSub: "Reach all new updates and architectural solutions from El-Batoul.",
-        newsletterPlaceholder: "Enter your email address",
-        newsletterBtn: "Subscribe",
-        successMsg: "Thank you! Your inquiry has been received. Our team will contact you shortly.",
-        subSuccessMsg: "Subscribed! You will receive our latest updates."
-      },
-      footer: {
-        aboutTitle: "About Al-Batoul",
-        linksTitle: "Quick Navigation",
-        servicesTitle: "Top Systems",
-        contactTitle: "Reach Us",
-        rights: "All rights reserved."
-      },
-      modal: {
-        scopeTitle: "Technical Highlights & Scope",
-        appsTitle: "Ideal Applications",
-        requestBtn: "Request Quote for This System",
-        closeBtn: "Close"
+      "contact": {
+        "eyebrow": "المعرض وقنوات التواصل الرسمية",
+        "title": "تفضل بزيارة معرضنا أو تواصل معنا مباشرة",
+        "subtitle": "جميع أرقام التواصل الرسمية، واتساب، الخط الأرضي، البريد الإلكتروني، وحسابات السوشيال ميديا وموقع المعرض في مكان واحد.",
+        "whatsappTitle": "محادثة واتساب مباشرة",
+        "whatsappAction": "ابدأ المحادثة الآن",
+        "mobilesTitle": "أرقام الموبايل",
+        "landlineTitle": "الخط الأرضي",
+        "gmailTitle": "البريد الإلكتروني الرسمي",
+        "socialsTitle": "تابع أعمالنا يومياً على المنصات الرسمية",
+        "showroomBadge": "لوكيشن المعرض",
+        "openMapBtn": "فتح لوكيشن المعرض في خرائط جوجل",
+        "hoursLabel": "مواعيد العمل",
+        "formTitle": "أرسل طلب مقايسة أو معاينة",
+        "formName": "الاسم بالكامل",
+        "formPhone": "رقم الموبايل",
+        "formDivision": "القسم المطلوب",
+        "formLocation": "منطقة / مدينة المشروع",
+        "formNotes": "تفاصيل المقاسات أو الأعمال المطلوبة",
+        "formSendWa": "إرسال الطلب عبر واتساب",
+        "formSendMail": "إرسال عبر البريد الإلكتروني",
+        "rights": "جميع الحقوق محفوظة."
       }
     },
-
-    ar: {
-      nav: {
-        home: "الرئيسية",
-        about: "نبذة عنا",
-        divisions: "الأقسام",
-        services: "خدماتنا",
-        projects: "المشاريع",
-        highlights: "المقالات",
-        contact: "تواصل معنا",
-        cta: "اطلب عرض سعر"
+    "en": {
+      "nav": {
+        "home": "Home",
+        "about": "About Us",
+        "divisions": "Divisions",
+        "services": "Services",
+        "projects": "Executed Projects",
+        "showroom": "Contact Us"
       },
-      hero: {
-        badge: "أكثر من 9 سنوات من الدقة الهندسية • مصر",
-        title: "هندسة الألوميتال، الواجهات الزجاجية، والبرجولات الذكية",
-        subtitle: "حلول متكاملة وعصرية في أعمال الألوميتال، شيش الحصيرة، كبائن الشاور، الواجهات الزجاجية والكلادينج، البرجولات الذكية، والزجاج السيكوريت — مصممة ومُنفذة لأرقى الكمبوندات والأندية والجامعات والمشروعات الكبرى في مصر.",
-        ctaPrimary: "استكشف أكثر من 20 خدمة ونظام",
-        ctaSecondary: "تصفح 38 مشروعاً منفذاً",
-        blueprintLabel: "مخطط واجهة معمارية تفاعلي",
-        hotspots: [
-          {
-            id: "curtain",
-            tab: "الكيرتن وول والكلادينج",
-            code: "SYS-01",
-            title: "أعمال الكلادينج والكيرتن وول",
-            spec: "واجهات زجاجية هيكلية، قطاعات ألومنيوم عازلة للحرارة والصوت، وألواح كلادينج مقاومة للعوامل الجوية."
-          },
-          {
-            id: "pergola",
-            tab: "البرجولات الذكية",
-            code: "SYS-02",
-            title: "البرجولات الذكية ومظلات اللوفر المتحركة",
-            spec: "ريش لوفر متحركة بالريموت، أسقف زجاجية وجلدية متحركة، إضاءة LED مدمجة وأنظمة تصريف مياه مخفية."
-          },
-          {
-            id: "glass",
-            tab: "الزجاج السيكوريت",
-            code: "SYS-03",
-            title: "السيكوريت، الفولدينج والسكاي لايت",
-            spec: "زجاج سيكوريت مقوى 10–12 مم، حوائط زجاجية كهربائية رأسية، أسقف بانورامية، وهاندريل زجاج وستانلس."
-          },
-          {
-            id: "shutters",
-            tab: "UPVC وشيش الحصيرة",
-            code: "SYS-04",
-            title: "شيش الحصيرة، UPVC وتغطيات حمامات السباحة",
-            spec: "شيش حصيرة كهربائي ويدوي عازل للحرارة والضوضاء، جميع أعمال UPVC، وتغطيات متحركة آمنة لحمامات السباحة."
-          }
+      "aboutSection": {
+        "eyebrow": "COMPANY PROFILE & HERITAGE",
+        "pillars": [
+          "Certified Architectural Alloys & Glazing",
+          "Nationwide Turnkey Engineering Execution",
+          "Comprehensive Warranty & After-Sales Support"
         ]
       },
-      about: {
-        eyebrow: "من نحن ؟",
-        title: "نبذة عن البتول",
-        description: "نحن شركة البتول المتخصصة في مجال أعمال الألوميتال وشيش الحصيرة وكبائن الشاور، بالإضافة إلى تنفيذ الواجهات الزجاجية، البرجولات، والزجاج السيكوريت. نلتزم بتقديم أعلى مستويات الجودة والدقة لتلبية احتياجات عملائنا في كافة مشاريعنا. تتميز شركتنا باستخدام أحدث التقنيات والمواد الخام عالية الجودة لضمان تقديم حلول متكاملة وعصرية تناسب جميع الأذواق والمساحات. كما نضع رضا العملاء في مقدمة أولوياتنا من خلال توفير تصاميم مبتكرة وخدمات تنفيذ احترافية تُلبي تطلعاتهم.",
-        pillars: [
-          { title: "التميز", desc: "دقة هندسية وتشطيبات متقنة في المشروعات السكنية والتجارية والمؤسسية." },
-          { title: "الشفافية", desc: "وضوح في المواصفات الفنية والتزام تام بالمواعيد المتفق عليها." },
-          { title: "الإبداع", desc: "حلول ذكية ومتحركة وتصاميم مبتكرة تناسب كافة المساحات والأذواق." }
-        ],
-        yearsNum: "9+",
-        yearsLabel: "سنوات من الخبرة",
-        standardsTitle: "معايير الجودة والتنفيذ",
-        standards: [
-          "الالتزام بأعلى معايير السلامة والصحة المهنية والبيئية.",
-          "الالتزام بالتطوير المستمر والاحترافية والاستدامة.",
-          "جميع الأبواب والنوافذ المصنوعة من الألمنيوم في جميع القطاعات."
-        ]
+      "hero": {
+        "eyebrow": "CAIRO, EGYPT",
+        "titleLine1": "Architecture Framed",
+        "titleAccent": "in Glass & Metal",
+        "titleLine2": "Built to Endure.",
+        "subtitle": "Structural curtain walls, architectural aluminum, toughened Securit glass, and motorized bioclimatic pergolas executed across Egypt.",
+        "ctaDivisions": "Explore All 12 Divisions & Works",
+        "ctaProjects": "Tour Executed Projects",
+        "scrollHint": "Scroll to explore divisions",
+        "statYears": "Years of Engineering",
+        "statProjects": "Landmark Projects",
+        "statDivisions": "Specialized Divisions",
+        "statClients": "Trusted Clients"
       },
-      divisionsSection: {
-        eyebrow: "القطاعات والتخصصات",
-        title: "أربعة قطاعات معمارية رئيسية",
-        subtitle: "اختر أي قطاع لعرض الأنظمة والخدمات الهندسية التابعة له.",
-        exploreBtn: "تصفية الأنظمة"
+      "divisions": {
+        "eyebrow": "OUR 12 SPECIALIZED DIVISIONS",
+        "title": "Twelve Architectural Sectors — Explore Executed Work Inside Each",
+        "subtitle": "Select any of our 12 specialized divisions to open its dedicated studio gallery showcasing executed works, technical details, and finishes.",
+        "openGalleryBtn": "View Division Works",
+        "worksCountUnit": "Showcased Works",
+        "drawerAllLabel": "Quick Switch Across All 12 Divisions",
+        "drawerWorksHeading": "Executed Works Inside This Division",
+        "drawerInquireBtn": "Inquire About This Division",
+        "drawerEmpty": "New executed work photos will be added to this division soon."
       },
-      stats: [
-        { value: 97, suffix: "+", label: "مشروعاً منفذاً", icon: "building" },
-        { value: 573, suffix: "+", label: "عميل سعيد", icon: "clients" },
-        { value: 9, suffix: "+", label: "سنوات الخبرة", icon: "award" },
-        { value: 36, suffix: "+", label: "تقييم عملاء", icon: "star" }
-      ],
-      features: {
-        eyebrow: "لماذا نحن ؟",
-        title: "خبرة واسعة وأحدث التقنيات لضمان أعلى جودة",
-        reasons: [
-          "خبرة واسعة في مجال أعمال الألوميتال والحلول الزجاجية.",
-          "استخدام أحدث التقنيات وأفضل الخامات لضمان الجودة العالية.",
-          "تقديم تصاميم مبتكرة وحلول مخصصة تناسب كافة الاحتياجات.",
-          "الالتزام بمواعيد التسليم ومعايير الدقة.",
-          "سجل حافل بالمشاريع الناجحة."
-        ],
-        tabs: {
-          mission: {
-            label: "مهمتنا",
-            title: "رسالة الشركة",
-            body: "تتمثل مهمة شركتنا في تقديم حلول مبتكرة وعصرية في مجال أعمال الألوميتال وشيش الحصيرة وكبائن الشاور والواجهات الزجاجية والبرجولات والزجاج السيكوريت. نسعى إلى تحقيق التميز من خلال توفير منتجات عالية الجودة وخدمات احترافية تلبي احتياجات العملاء وتعكس تطلعاتهم. نلتزم باستخدام أفضل الخامات والتقنيات الحديثة لضمان تحقيق معايير الدقة والجمال والعملية في كل مشروع. كما نحرص على بناء شراكات طويلة الأمد مع عملائنا من خلال التركيز على تقديم حلول مخصصة ومبتكرة تضيف قيمة استثنائية لكل مساحة."
-          },
-          vision: {
-            label: "رؤيتنا",
-            title: "رؤيتنا المستقبلية",
-            body: "نسعى لنكون الشركة الرائدة في مجال أعمال الألوميتال وكافة الحلول الزجاجية والبرجولات الذكية، من خلال تقديم منتجات وخدمات تجمع بين الجودة العالية والتصميم العصري."
-          },
-          goals: {
-            label: "أهدافنا",
-            title: "أهدافنا الاستراتيجية",
-            items: [
-              "أن نكون الخيار الأول للعملاء في مجال أعمال الألوميتال والزجاج السيكوريت.",
-              "تقديم حلول مبتكرة تجمع بين الجمال، المتانة، والعملية.",
-              "تحقيق رضا العملاء من خلال تقديم خدمات عالية الجودة وتصاميم عصرية.",
-              "بناء علاقات طويلة الأمد مع عملائنا."
-            ]
-          }
-        }
+      "services": {
+        "eyebrow": "TURNKEY ENGINEERING SERVICES",
+        "title": "End-to-End Architectural Execution From Laser Survey to Warranty",
+        "subtitle": "Beyond supplying profiles, we engineer every stage of fabrication, thermal sealing, smart motorization, and certified site installation.",
+        "ctaBottom": "Reach Our Engineering Desk Below"
       },
-      servicesSection: {
-        eyebrow: "دليل الخدمات الشامل",
-        title: "أنظمة الألوميتال، الزجاج، والتظليل الذكي",
-        subtitle: "استعرض كافة الخدمات الهندسية التي تنفذها شركة البتول، واضغط على أي خدمة لمعرفة التفاصيل أو طلب مقايسة.",
-        searchPlaceholder: "ابحث عن خدمة (مثال: برجولات، سيكوريت، شيش، سكاي لايت)...",
-        allLabel: "كل الخدمات",
-        detailsBtn: "المواصفات",
-        quoteBtn: "طلب تسعير",
-        emptyMsg: "لا توجد خدمات مطابقة لبحثك."
+      "projects": {
+        "eyebrow": "LANDMARK PROJECTS PORTFOLIO",
+        "title": "Documented Projects With Photo Galleries & Video Walkthroughs",
+        "subtitle": "Explore our delivered developments across universities, sports clubs, malls, and coastal resorts — each featuring up to 6 photos and 1 video.",
+        "allFilter": "All Projects",
+        "searchPlaceholder": "Search project name or location...",
+        "photosBadge": "Photos",
+        "videoBadge": "1 Video",
+        "noVideoBadge": "Photo Gallery",
+        "openProjectBtn": "View Photos & Video",
+        "tabPhotos": "Photo Gallery",
+        "tabVideo": "Project Video",
+        "projectSpecsTitle": "Project Scope & Overview",
+        "locationLabel": "Location",
+        "sectorLabel": "Sector",
+        "scopeLabel": "Executed Divisions",
+        "emptyMsg": "No projects match your current search."
       },
-      projectsSection: {
-        eyebrow: "سجل الأعمال والمشروعات",
-        title: "38 مشروعاً ومعلماً معمارياً في مختلف أنحاء مصر",
-        subtitle: "من جامعات القاهرة الجديدة والأندية الكبرى إلى الساحل الشمالي والعين السخنة والغردقة والعاصمة الإدارية.",
-        searchPlaceholder: "ابحث باسم المشروع أو المنطقة (مثال: وادي دجلة، السخنة، المعادي، التجمع)...",
-        viewGrid: "بطاقات",
-        viewList: "فهرس تفصيلي",
-        allLabel: "جميع المشاريع",
-        emptyMsg: "لا توجد مشاريع مطابقة للتصفية الحالية."
-      },
-      clientsSection: {
-        eyebrow: "العملاء وأبرز التحديثات",
-        title: "شركاء النجاح من كبرى المطورين والأندية والمؤسسات",
-        blogTitle: "أحدث أخبار المشاريع",
-        readMore: "اقرأ المزيد"
-      },
-      contactSection: {
-        eyebrow: "تواصل معنا",
-        title: "ابدأ مشروعك القادم معنا",
-        subtitle: "سيتم الرد عليك في أسرع وقت من فريق الهندسة والمبيعات.",
-        addressLabel: "المقر الرئيسي",
-        callLabel: "اتصل بنا مباشرة",
-        emailLabel: "البريد الإلكتروني",
-        mapBtn: "افتح الموقع على خرائط جوجل",
-        formTitle: "أرسل استفسارك أو اطلب معاينة",
-        nameLabel: "الاسم بالكامل",
-        emailFieldLabel: "البريد الإلكتروني",
-        phoneLabel: "رقم الهاتف / واتساب",
-        serviceFieldLabel: "الخدمة المطلوبة",
-        subjectLabel: "موقع المشروع / الموضوع",
-        messageLabel: "المقاسات والتفاصيل المطلوبة",
-        submitBtn: "إرسال الطلب",
-        whatsappBtn: "إرسال عبر واتساب",
-        newsletterTitle: "اشترك الآن",
-        newsletterSub: "تواصل معنا ليصلك كل جديد من مشروعات وحلول البتول.",
-        newsletterPlaceholder: "أدخل بريدك الإلكتروني",
-        newsletterBtn: "اشتراك",
-        successMsg: "شكراً لتواصلك معنا! تم استلام رسالتك وسيتواصل معك فريقنا قريباً.",
-        subSuccessMsg: "تم الاشتراك بنجاح!"
-      },
-      footer: {
-        aboutTitle: "نبذة عن البتول",
-        linksTitle: "روابط سريعة",
-        servicesTitle: "أبرز الأنظمة",
-        contactTitle: "بيانات التواصل",
-        rights: "جميع الحقوق محفوظة."
-      },
-      modal: {
-        scopeTitle: "أبرز المواصفات الفنية",
-        appsTitle: "مجالات الاستخدام",
-        requestBtn: "اطلب عرض سعر لهذه الخدمة",
-        closeBtn: "إغلاق"
+      "contact": {
+        "eyebrow": "SHOWROOM & OFFICIAL CONTACT HUB",
+        "title": "Visit Our Showroom or Connect Directly",
+        "subtitle": "All official contact channels — WhatsApp, mobile lines, landline, Gmail, social platforms, and our showroom location — consolidated here.",
+        "whatsappTitle": "Direct WhatsApp Chat",
+        "whatsappAction": "Start WhatsApp Chat",
+        "mobilesTitle": "Mobile Numbers",
+        "landlineTitle": "Landline Number",
+        "gmailTitle": "Official Gmail",
+        "socialsTitle": "Follow Our Daily Executions",
+        "showroomBadge": "Showroom Location",
+        "openMapBtn": "Open Showroom on Google Maps",
+        "hoursLabel": "Working Hours",
+        "formTitle": "Request a Site Survey or Quotation",
+        "formName": "Full Name",
+        "formPhone": "Mobile Number",
+        "formDivision": "Select Division",
+        "formLocation": "Project City / Area",
+        "formNotes": "Approximate dimensions & project notes",
+        "formSendWa": "Send Inquiry via WhatsApp",
+        "formSendMail": "Send via Email",
+        "rights": "All rights reserved."
       }
     }
   },
-
-  divisions: [
+  "divisions": [
     {
-      id: "exterior",
-      num: "01",
-      titleEn: "Exterior Designs",
-      titleAr: "التصاميم الخارجية",
-      summaryEn: "Architectural facades, cladding, curtain walls, outdoor living spaces, and motorized pool covers.",
-      summaryAr: "تصميم وتنفيذ الواجهات المعمارية، الكلادينج والكيرتن وول، المساحات الخارجية، وتغطيات حمامات السباحة.",
-      countLabelEn: "3 Core Systems",
-      countLabelAr: "3 أنظمة رئيسية"
+      "id": "div-01",
+      "num": "01",
+      "tagAr": "واجهات معمارية",
+      "tagEn": "Architectural Facades",
+      "titleAr": "واجهات الكيرتن وول والكلادينج",
+      "titleEn": "Curtain Walls & ACP Cladding",
+      "summaryAr": "تصميم وتنفيذ الواجهات الزجاجية الهيكلية (Structural & Stick Curtain Walls) وتجاليد الكلادينج المقاومة للعوامل الجوية والحريق للمولات والأبراج.",
+      "summaryEn": "Structural & stick-system glass curtain walls paired with fire-rated ACP aluminum cladding for commercial towers, malls, and showrooms.",
+      "cover": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-101",
+          "titleAr": "واجهة كيرتن وول دبل جلاس عاكس",
+          "titleEn": "Double-Glazed Reflective Curtain Wall",
+          "locAr": "التجمع الخامس — القاهرة الجديدة",
+          "locEn": "Fifth Settlement — New Cairo",
+          "specAr": "زجاج دبل Low-E عازل للحرارة مع قطاعات ألومنيوم استركشر مخفية",
+          "specEn": "Low-E thermal double glazing with concealed structural mullions",
+          "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-102",
+          "titleAr": "تجاليد كلادينج وواجهة معرض تجاري",
+          "titleEn": "Commercial Showroom ACP Cladding & Glazing",
+          "locAr": "زهراء المعادي — القاهرة",
+          "locEn": "Zahraa El Maadi — Cairo",
+          "specAr": "ألواح كلادينج PVDF مقاومة للأشعة فوق البنفسجية مع فواصل هندسية دقيقة",
+          "specEn": "UV-resistant PVDF aluminum composite panels with precision shadow joints",
+          "image": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-103",
+          "titleAr": "واجهة مبنى إداري ومؤسسي متكاملة",
+          "titleEn": "Corporate Headquarters Structural Glazing",
+          "locAr": "كورنيش النيل — القاهرة",
+          "locEn": "Nile Corniche — Cairo",
+          "specAr": "عزل صوتي وحراري فائق مع جوانات EPDM مزدوجة تمنع تسرب المياه والأتربة",
+          "specEn": "High acoustic attenuation with dual EPDM weather-tight gaskets",
+          "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
     },
     {
-      id: "interior",
-      num: "02",
-      titleEn: "Interior Designs",
-      titleAr: "التصاميم الداخلية",
-      summaryEn: "Thermal & acoustic UPVC windows and doors, acrylic shower cabins, electric blinds, roller shutters, and matte glass.",
-      summaryAr: "أعمال الـ UPVC العازلة، كبائن الشاور الأكريليك، شيش الحصيرة، الستائر الرول أب الكهربائية، والزجاج المصنفر.",
-      countLabelEn: "5 Core Systems",
-      countLabelAr: "5 أنظمة رئيسية"
+      "id": "div-02",
+      "num": "02",
+      "tagAr": "تظليل ذكي",
+      "tagEn": "Smart Outdoor Living",
+      "titleAr": "البرجولات الذكية والبيوكليماتيك",
+      "titleEn": "Smart Bioclimatic Pergolas",
+      "summaryAr": "برجولات ألومنيوم ذكية مزودة بمواتير تحكم عن بُعد، إضاءة LED محيطية مدمجة، ومجاري تصريف أمطار مخفية داخل الأعمدة.",
+      "summaryEn": "Motorized bioclimatic aluminum pergolas featuring remote automation, integrated perimeter LED lighting, and concealed rainwater drainage.",
+      "cover": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-201",
+          "titleAr": "برجولة بيوكليماتيك لحديقة فيلا خاصة",
+          "titleEn": "Private Villa Bioclimatic Garden Pergola",
+          "locAr": "مدينتي / مدينة المستقبل",
+          "locEn": "Mostakbal City",
+          "specAr": "هيكل ألومنيوم إلكتروستاتيك مع إضاءة دافئة وتقفيل جانبي اختياري",
+          "specEn": "Powder-coated structural aluminum with dimmable warm LED channels",
+          "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-202",
+          "titleAr": "برجولات ذكية لمنطقة مطاعم ونادي رياضي",
+          "titleEn": "Sports Club Terrace Smart Pergola Array",
+          "locAr": "نادي رويال — القاهرة الجديدة",
+          "locEn": "Royal Club — New Cairo",
+          "specAr": "تغطية مساحات ضيافة واسعة بتحكم مركزي بالريموت ومقاومة عالية للرياح",
+          "specEn": "Multi-bay motorized terrace shading engineered for heavy wind loads",
+          "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
     },
     {
-      id: "glass",
-      num: "03",
-      titleEn: "Glass Works",
-      titleAr: "الأعمال الزجاجية",
-      summaryEn: "Securit tempered glass, sliding & folding panels, vertical electric guillotine walls, panoramic skylights, revolving doors & handrails.",
-      summaryAr: "الزجاج السيكوريت الثابت والمتحرك والفولدينج، الحوائط الكهربائية، السكاي لايت، الأبواب الدوارة، والهاندريل.",
-      countLabelEn: "8 Core Systems",
-      countLabelAr: "8 أنظمة رئيسية"
+      "id": "div-03",
+      "num": "03",
+      "tagAr": "أنظمة التظليل المتحرك",
+      "tagEn": "Kinetic Shading",
+      "titleAr": "مظلات اللوفر والشماسي المتحركة",
+      "titleEn": "Motorized Louvers & Smart Parasols",
+      "summaryAr": "شرائح لوفر ألومنيوم دوارة من 0° إلى 135° ومظلات جلد ثلاثية الطبقات وشماسي ذكية للكافيهات والمنتجعات وحمامات السباحة.",
+      "summaryEn": "0°–135° rotating aluminum louver blades, triple-layer blackout PVC retractable tents, and heavy-duty cantilever parasols.",
+      "cover": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-301",
+          "titleAr": "مظلة لوفر بشرائح دوارة أوتوماتيكية",
+          "titleEn": "Rotating Blade Louver Roof System",
+          "locAr": "الساحل الشمالي",
+          "locEn": "North Coast",
+          "specAr": "تحكم دقيق في زاوية أشعة الشمس والتهوية مع إغلاق مطري محكم",
+          "specEn": "Remote blade tilt for solar control, natural airflow, and rain sealing",
+          "image": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-302",
+          "titleAr": "مظلات جلد متحركة وشماسي منتجع ساحلي",
+          "titleEn": "Retractable PVC Membrane & Resort Parasols",
+          "locAr": "العين السخنة",
+          "locEn": "Ain Sokhna",
+          "specAr": "نسيج بلاك أوت عازل للحرارة والأشعة فوق البنفسجية على مسارات ألومنيوم",
+          "specEn": "Triple-layer UV-blockout architectural membrane on anodized tracks",
+          "image": "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
     },
     {
-      id: "pergolas",
-      num: "04",
-      titleEn: "Pergolas & Shade",
-      titleAr: "البرجولات والمظلات",
-      summaryEn: "Smart bioclimatic pergolas, movable smart parasols, motorized louver umbrellas, and motorized leather tents.",
-      summaryAr: "البرجولات الذكية والعصرية، الشماسي الذكية المتحركة، مظلات اللوفر، والمظلات الجلد المتحركة.",
-      countLabelEn: "4 Core Systems",
-      countLabelAr: "4 أنظمة رئيسية"
+      "id": "div-04",
+      "num": "04",
+      "tagAr": "زجاج أوتوماتيكي",
+      "tagEn": "Motorized Glazing",
+      "titleAr": "الحوائط الزجاجية الكهربائية (جيليوتين)",
+      "titleEn": "Motorized Guillotine Glass Walls",
+      "summaryAr": "أنظمة زجاج رأسي متحرك بالريموت كنترول يعمل كسور زجاجي أنيق عند الفتح وحائط عازل بالكامل للرياح والتكييف عند الإغلاق.",
+      "summaryEn": "Remote-controlled vertical retracting glass walls that transform seamlessly from a panoramic balustrade into a sealed glass facade.",
+      "cover": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-401",
+          "titleAr": "حائط زجاجي جيليوتين لمطعم وتراس بانورامي",
+          "titleEn": "Panoramic Lounge Guillotine Glass Enclosure",
+          "locAr": "القاهرة الجديدة",
+          "locEn": "New Cairo",
+          "specAr": "مواتير صامتة بسلاسل فولاذية مخفية وزجاج سيكوريت دبل عازل",
+          "specEn": "Silent tubular drive motors with double-glazed safety Securit panels",
+          "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-402",
+          "titleAr": "تقفيل برجولة بحوائط زجاجية رأسية كهربائية",
+          "titleEn": "All-Season Pergola Guillotine Glazing",
+          "locAr": "الشيخ زايد — أكتوبر",
+          "locEn": "Sheikh Zayed — October",
+          "specAr": "رؤية بانورامية بدون قواطع رأسية مع تحكم فوري بالريموت",
+          "specEn": "Unobstructed sightlines with instant remote wind & climate protection",
+          "image": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-05",
+      "num": "05",
+      "tagAr": "انفتاح بانورامي",
+      "tagEn": "Panoramic Openings",
+      "titleAr": "الزجاج الفولدينج والسلايدينج",
+      "titleEn": "Folding & Panoramic Sliding Glass",
+      "summaryAr": "واجهات وأبواب زجاجية قابلة للطي (Bi-Fold) أو الانزلاق السلس بدون فواصل سميكة لفتح المساحة بنسبة تصل إلى 95%.",
+      "summaryEn": "Frameless and ultra-slim bi-fold and multi-track sliding glass walls enabling up to 95% clear indoor-outdoor openings.",
+      "cover": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-501",
+          "titleAr": "نظام زجاج فولدينج لتراس فيلا وحمام سباحة",
+          "titleEn": "Poolside Villa Bi-Fold Glass Wall",
+          "locAr": "الجونة — الغردقة",
+          "locEn": "El Gouna — Hurghada",
+          "specAr": "تعليق علوي برمان بلي استانلس ومجاري أرضية غاطسة لسهولة الحركة",
+          "specEn": "Heavy-duty top-hung stainless carriages with flush recessed floor track",
+          "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-502",
+          "titleAr": "واجهات سلايدينج فريمليس لكافيه ولاونج",
+          "titleEn": "Frameless Multi-Track Sliding Terrace",
+          "locAr": "المعادي — القاهرة",
+          "locEn": "Maadi — Cairo",
+          "specAr": "انزلاق ناعم مع فرش عزل للأتربة وأقفال أمان سفلية مخفية",
+          "specEn": "Smooth multi-panel glide with weather brush seals and floor locks",
+          "image": "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-06",
+      "num": "06",
+      "tagAr": "إضاءة طبيعية",
+      "tagEn": "Architectural Skylights",
+      "titleAr": "الأسقف البانورامية والسكاي لايت",
+      "titleEn": "Skylights & Retractable Glass Roofs",
+      "summaryAr": "أسقف زجاجية ثابتة ومتحركة بالريموت (Skylights) من زجاج لامينيتد وسيكوريت مزدوج عاكس للحرارة للمداخل والأتريوم والروف.",
+      "summaryEn": "Fixed pyramid/pitched skylights and telescopic motorized glass roofs crafted with solar-control laminated + tempered safety glazing.",
+      "cover": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-601",
+          "titleAr": "سقف سكاي لايت بانورامي لأتريوم مول تجاري",
+          "titleEn": "Commercial Atrium Structural Skylight",
+          "locAr": "مول ريفر ووك — القاهرة الجديدة",
+          "locEn": "River Walk Mall — New Cairo",
+          "specAr": "زجاج دبل لامينيتد آمن مع معالجة عاكسة للأشعة الحرارية وقنوات تصريف",
+          "specEn": "Solar-control laminated safety glazing with internal condensation gutters",
+          "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-602",
+          "titleAr": "سقف زجاجي تلسكوبي متحرك كهربائياً",
+          "titleEn": "Telescopic Motorized Retractable Glass Roof",
+          "locAr": "التجمع الخامس",
+          "locEn": "Fifth Settlement",
+          "specAr": "نسبة فتح 75% بالريموت كنترول مع عزل كامل للمطر والغبار",
+          "specEn": "75% motorized opening span with EPDM double weather sealing",
+          "image": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-07",
+      "num": "07",
+      "tagAr": "واجهات ومداخل",
+      "tagEn": "Entrances & Partitions",
+      "titleAr": "الزجاج السيكوريت والأبواب الدوارة",
+      "titleEn": "Securit Glass & Revolving Doors",
+      "summaryAr": "واجهات وقواطيع الزجاج السيكوريت 10–12 مم والأبواب الزجاجية الدوارة والأوتوماتيكية بالحساسات للفنادق والشركات والمولات.",
+      "summaryEn": "10–12mm toughened Securit storefronts, frameless office partitions, and sensor-driven automatic & revolving entrance doors.",
+      "cover": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-701",
+          "titleAr": "قواطيع مكتبية وواجهات زجاج سيكوريت 12 مم",
+          "titleEn": "12mm Frameless Corporate Securit Partitions",
+          "locAr": "العاصمة الإدارية الجديدة",
+          "locEn": "New Administrative Capital",
+          "specAr": "زجاج سيكوريت فائق النقاء بإكسسوارات استانلس 304 وماكينات غلق هادئة",
+          "specEn": "Extra-clear 12mm tempered glass with hydraulic floor springs & 304 SS hardware",
+          "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-702",
+          "titleAr": "مدخل زجاجي أوتوماتيكي ودوار لمستشفى ومقر إداري",
+          "titleEn": "Automatic Sensor & Revolving Entrance System",
+          "locAr": "الشروق — القاهرة",
+          "locEn": "El Shorouk — Cairo",
+          "specAr": "حساسات رادار أمان ومنع تام لتسرب الهواء المكيف في المداخل المزدحمة",
+          "specEn": "Radar safety presence sensors maintaining indoor HVAC efficiency",
+          "image": "https://images.unsplash.com/photo-1486325212027-8081e485255e?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-08",
+      "num": "08",
+      "tagAr": "ألومنيوم معماري",
+      "tagEn": "Aluminum Joinery",
+      "titleAr": "قطاعات الألوميتال المعمارية",
+      "titleEn": "Architectural Aluminum Systems",
+      "summaryAr": "تصنيع وتركيب أبواب ونوافذ الألوميتال من أرقى القطاعات الثقيلة والمعزولة حرارياً (Thermal Break) بتشطيبات إلكتروستاتيك وأنودايز.",
+      "summaryEn": "Precision-fabricated heavy-duty and thermal-break aluminum windows and doors with European multipoint hardware.",
+      "cover": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-801",
+          "titleAr": "شبابيك وأبواب ألوميتال قطاع جامبو ثقيل لفيلا",
+          "titleEn": "Slim-Line Jumbo Aluminum Villa Windows",
+          "locAr": "كمبوند نيوبوليس — مدينة المستقبل",
+          "locEn": "Neopolis Compound — Mostakbal City",
+          "specAr": "قطاعات ألومنيوم عريضة بزجاج مزدوج عازل وإكسسوارات إيطالية أصلية",
+          "specEn": "Wide-span slim aluminum sashes with argon-filled double glazing",
+          "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-802",
+          "titleAr": "أعمال ألوميتال متكاملة لعمارات كمبوند سكني",
+          "titleEn": "Full Residential Compound Aluminum Package",
+          "locAr": "زهراء المعادي — كمبوند تيجان",
+          "locEn": "Zahraa El Maadi — Tijaan Compound",
+          "specAr": "دهانات إلكتروستاتيك معمارية مقاومة للخدش والرطوبة مع سلك بليسيه",
+          "specEn": "Architectural matte powder coating with integrated pleated fly-screens",
+          "image": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-09",
+      "num": "09",
+      "tagAr": "عزل صوتي وحراري",
+      "tagEn": "Thermal & Acoustic UPVC",
+      "titleAr": "أنظمة الـ UPVC العازلة",
+      "titleEn": "Thermal & Acoustic UPVC Systems",
+      "summaryAr": "نوافذ وأبواب UPVC متعددة الغرف مدعمة بحديد مجلفن داخلي ولحام حراري كامل لمنع الضوضاء والأتربة وتقليل استهلاك الطاقة.",
+      "summaryEn": "Multi-chamber steel-reinforced UPVC doors and windows with fusion-welded corners for maximum acoustic and thermal insulation.",
+      "cover": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-901",
+          "titleAr": "نوافذ UPVC قلّاب ومفصلي عازلة للصوت",
+          "titleEn": "Tilt-and-Turn Acoustic UPVC Windows",
+          "locAr": "6 أكتوبر — كمبوند بروميناد",
+          "locEn": "6th of October — Promenade Compound",
+          "specAr": "عزل صوتي يصل إلى 42 ديسيبل مع زجاج مزدوج وإغلاق محكم متعدد النقاط",
+          "specEn": "Up to 42dB sound reduction with multipoint perimeter compression locks",
+          "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-902",
+          "titleAr": "واجهات وأبواب بلكونات UPVC مقاومة للملوحة",
+          "titleEn": "Coastal-Grade UV & Salt Resistant UPVC Doors",
+          "locAr": "سيدي عبد الرحمن — الساحل الشمالي",
+          "locEn": "Sidi Abdel Rahman — North Coast",
+          "specAr": "ثبات تام للون ومقاومة كاملة للرطوبة وملوحة البحر بدون صدأ",
+          "specEn": "Zero-corrosion marine durability engineered for coastal villas",
+          "image": "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-10",
+      "num": "10",
+      "tagAr": "حماية وخصوصية",
+      "tagEn": "Security & Blackout",
+      "titleAr": "شيش الحصيرة والستائر الكهربائية",
+      "titleEn": "Motorized Roller Shutters & Blinds",
+      "summaryAr": "شيش حصيرة ألومنيوم معزول بالفوم أو حماية مصمت بمواتير سمارت، وستائر رول أب كهربائية (بلاك أوت وصن سكرين) للواجهات.",
+      "summaryEn": "Foam-insulated and extruded security roller shutters alongside silent motorized sunscreen & blackout interior roller blinds.",
+      "cover": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-1001",
+          "titleAr": "شيش حصيرة كهربائي بالريموت والموبايل لفيلا كاملة",
+          "titleEn": "Smart-Home Motorized Villa Roller Shutters",
+          "locAr": "القاهرة الجديدة",
+          "locEn": "New Cairo",
+          "specAr": "شرائح ألومنيوم محقونة فوم عازل مع قفل أمان أوتوماتيكي ضد الرفع",
+          "specEn": "Polyurethane-insulated slats with anti-lift security motor locks",
+          "image": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-1002",
+          "titleAr": "ستائر رول أب كهربائية لواجهة دبل هايت",
+          "titleEn": "Double-Height Motorized Sunscreen Roller Blinds",
+          "locAr": "المعادي — القاهرة",
+          "locEn": "Maadi — Cairo",
+          "specAr": "قماش صن سكرين 3% يسمح بالرؤية ويحجب وهج الشمس وحرارتها",
+          "specEn": "3% openness architectural fabric hidden inside ceiling pelmet",
+          "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-11",
+      "num": "11",
+      "tagAr": "تشطيبات داخلية",
+      "tagEn": "Interior Glass & Bath",
+      "titleAr": "كبائن الشاور والزجاج الديكوري",
+      "titleEn": "Shower Cabins & Frosted Glass",
+      "summaryAr": "كبائن شاور زجاج سيكوريت وأكريليك بمقاسات مخصصة وإكسسوارات استانلس 304، وزجاج مصنفر ومات ديكوري للخصوصية الراقية.",
+      "summaryEn": "Custom watertight tempered glass & acrylic shower enclosures with 304 stainless hardware, plus acid-etched frosted partitions.",
+      "cover": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-1101",
+          "titleAr": "كابينة شاور سيكوريت فريمليس بإكسسوارات ذهبي مطفي",
+          "titleEn": "Frameless Securit Shower Cabin — Brushed Gold",
+          "locAr": "التجمع الخامس",
+          "locEn": "Fifth Settlement",
+          "specAr": "زجاج سيكوريت 10 مم شفاف مع جوانات مغناطيسية مانعة لتسرب المياه",
+          "specEn": "10mm clear tempered glass with PVD brushed brass hinges & magnetic seals",
+          "image": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-1102",
+          "titleAr": "قواطيع زجاج مصنفر ديكوري لعيادات ومكاتب",
+          "titleEn": "Satin Acid-Etched Privacy Glass Partitions",
+          "locAr": "المعادي — القاهرة",
+          "locEn": "Maadi — Cairo",
+          "specAr": "تمرير هادئ للإضاءة الطبيعية مع خصوصية بصرية كاملة وسطح مقاوم للبصمات",
+          "specEn": "Soft daylight diffusion with anti-fingerprint satin finish",
+          "image": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
+    },
+    {
+      "id": "div-12",
+      "num": "12",
+      "tagAr": "أمان ومساحات مائية",
+      "tagEn": "Balustrades & Pool Systems",
+      "titleAr": "الهاندريل الزجاجي وتغطيات المسابح",
+      "titleEn": "Glass Balustrades & Pool Covers",
+      "summaryAr": "درابزين وهاندريل زجاج سيكوريت واستانلس للسلالم والتراسات، وتغطيات تلسكوبية وأوتوماتيكية آمنة لحمامات السباحة.",
+      "summaryEn": "Frameless base-shoe glass balustrades for stairs & balconies, alongside motorized telescopic and slatted swimming pool covers.",
+      "cover": "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80",
+      "works": [
+        {
+          "id": "w-1201",
+          "titleAr": "هاندريل زجاج سيكوريت غاطس لبلكونات وسلم دوبلكس",
+          "titleEn": "Recessed U-Channel Frameless Glass Balustrade",
+          "locAr": "الجونة / الساحل الشمالي",
+          "locEn": "El Gouna / North Coast",
+          "specAr": "زجاج لامينيتد سيكوريت مزدوج 10+10 مم بدون قوائم لرؤية مفتوحة بالكامل",
+          "specEn": "10+10mm laminated tempered safety glass in concealed aluminum shoe",
+          "image": "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "w-1202",
+          "titleAr": "تغطية أوتوماتيكية متحركة لحمام سباحة خاص",
+          "titleEn": "Motorized Retractable Swimming Pool Cover",
+          "locAr": "العين السخنة",
+          "locEn": "Ain Sokhna",
+          "specAr": "قطاعات ألومنيوم أنودايز مقاومة للكلور تحفظ حرارة المياه وتوفر أماناً كاملاً",
+          "specEn": "Chlorine-resistant anodized rails retaining water heat & child safety",
+          "image": "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80"
+        }
+      ]
     }
   ],
-
-  services: [
+  "services": [
     {
-      id: 129,
-      division: "exterior",
-      icon: "facade",
-      nameEn: "Cladding & Curtain Wall Works",
-      nameAr: "أعمال الكلادينج والكيرتن وول",
-      briefEn: "High-precision structural glass facades and aluminum composite cladding engineered for commercial towers, malls, and showrooms.",
-      briefAr: "تنفيذ الواجهات الزجاجية (كيرتن وول) وأعمال الكلادينج للمباني الإدارية والتجارية والمعارض بأعلى معايير العزل والمتانة.",
-      specsEn: ["Structural & Stick Curtain Wall Systems", "Fire-rated & UV-resistant ACP Cladding", "Double-glazed reflective & Low-E glass options", "Weatherproof EPDM gaskets & thermal break profiles"],
-      specsAr: ["أنظمة كيرتن وول هيكلية وعادية", "ألواح كلادينج مقاومة للحريق والعوامل الجوية", "زجاج دبل عاكس وعازل للحرارة Low-E", "عزل تام للأتربة والمياه بقطاعات معزولة حرارياً"],
-      appsEn: ["Corporate Towers", "Shopping Malls", "Showrooms", "Hospitals & Universities"],
-      appsAr: ["الأبراج الإدارية", "المولات التجارية", "المعارض والشورومز", "المستشفيات والجامعات"]
+      "id": "svc-01",
+      "num": "01",
+      "titleAr": "المعاينة الهندسية ورفع المقاسات بالليزر",
+      "titleEn": "On-Site Engineering Survey & Laser Measurement",
+      "descAr": "زيارة ميدانية لموقع المشروع لرفع المقاسات الدقيقة بالليزر ودراسة اتجاهات الرياح والشمس ومتطلبات العزل قبل التصنيع.",
+      "descEn": "Precision laser site measurements evaluating structural tolerances, wind loads, solar orientation, and acoustic requirements.",
+      "tagsAr": [
+        "معاينة ميدانية",
+        "دقة مليمترية",
+        "استشارة فنية"
+      ],
+      "tagsEn": [
+        "Laser Survey",
+        "Millimeter Precision",
+        "Technical Advisory"
+      ]
     },
     {
-      id: 57,
-      division: "exterior",
-      icon: "outdoor",
-      nameEn: "Design & Implementation of Outdoor Spaces",
-      nameAr: "تصميم وتنفيذ المساحات الخارجية",
-      briefEn: "Turnkey outdoor architectural finishing integrating pergolas, movable glass enclosures, shading, and weatherproof aluminum joinery.",
-      briefAr: "تصميم وتنفيذ متكامل للروف والتراس والحدائق بدمج البرجولات مع الأنظمة الزجاجية والتظليل الحديث.",
-      specsEn: ["3D layout planning for terraces, rooftops & gardens", "Integrated lighting, shading & glass enclosures", "Marine-grade powder-coated aluminum finishes", "Custom seating & dining area weather protection"],
-      specsAr: ["تخطيط وتنفيذ التراسات والروف والحدائق", "دمج الإضاءة والتظليل والحواجز الزجاجية", "دهانات إلكتروستاتيك مقاومة للرطوبة والشمس", "تحويل المساحات المكشوفة لمناطق استخدام طوال العام"],
-      appsEn: ["Villas & Gardens", "Rooftop Lounges", "Clubs & Resorts", "Restaurants & Cafés"],
-      appsAr: ["الفلل والحدائق", "الروف والتراسات", "الأندية والمنتجعات", "المطاعم والكافيهات"]
+      "id": "svc-02",
+      "num": "02",
+      "titleAr": "التصميم المعماري والمخططات التنفيذية (Shop Drawings)",
+      "titleEn": "Architectural Design & Engineering Shop Drawings",
+      "descAr": "إعداد الرسومات التنفيذية وتفاصيل القطاعات وتوزيع الأحمال الزجاجية والبرجولات بما يتناسق مع الطابع المعماري للمبنى.",
+      "descEn": "Detailed CAD shop drawings, profile cross-sections, and structural load calculations tailored to your architectural elevation.",
+      "tagsAr": [
+        "رسومات تنفيذية",
+        "حساب أحمال",
+        "توافق معماري"
+      ],
+      "tagsEn": [
+        "Shop Drawings",
+        "Load Engineering",
+        "Facade Integration"
+      ]
     },
     {
-      id: 110,
-      division: "exterior",
-      icon: "pool",
-      nameEn: "Motorized Covers for Swimming Pools",
-      nameAr: "التغطيات المتحركة لحمامات السباحة",
-      briefEn: "Automated retractable pool enclosures and safety covers that protect water hygiene, retain heat, and ensure child safety.",
-      briefAr: "تغطيات متحركة أوتوماتيكية لحمامات السباحة تحافظ على نظافة ودرجة حرارة المياه وتوفر أعلى مستوى أمان.",
-      specsEn: ["Remote-controlled telescopic or slatted tracks", "Corrosion-resistant anodized aluminum rails", "UV-stabilized polycarbonate or heavy-duty slats", "Supports four-season heated swimming"],
-      specsAr: ["تشغيل كهربائي بالريموت بمسارات سلسة", "قطاعات ألومنيوم مقاومة للصدأ والكلور", "ألواح بولي كربونيت أو شرائح معزولة مقاومة للشمس", "تسمح بالسباحة في جميع فصول السنة وتمنع الأتربة"],
-      appsEn: ["Private Villa Pools", "Sports Clubs", "Hotels & Resorts", "Hydrotherapy Centers"],
-      appsAr: ["حمامات سباحة الفلل", "الأندية الرياضية", "الفنادق والمنتجعات", "مراكز الاستشفاء"]
+      "id": "svc-03",
+      "num": "03",
+      "titleAr": "التصنيع الدقيق وتجميع القطاعات المعتمدة",
+      "titleEn": "Precision Fabrication & Certified Profile Assembly",
+      "descAr": "تشغيل وتجميع قطاعات الألومنيوم والـ UPVC والزجاج السيكوريت المعتمد بأحدث ماكينات القطع والكبس واللحام الحراري.",
+      "descEn": "CNC cutting, crimping, and thermal fusion welding using certified aluminum alloys, UPVC profiles, and tempered safety glass.",
+      "tagsAr": [
+        "خامات معتمدة",
+        "تشطيب إلكتروستاتيك",
+        "زجاج سيكوريت"
+      ],
+      "tagsEn": [
+        "Certified Alloys",
+        "Powder Coating",
+        "Tempered Glazing"
+      ]
     },
     {
-      id: 124,
-      division: "interior",
-      icon: "window",
-      nameEn: "All UPVC & Aluminum Works",
-      nameAr: "جميع أعمال UPVC والألوميتال",
-      briefEn: "High-insulation UPVC and architectural aluminum doors & windows across all sectors for superior acoustic and thermal performance.",
-      briefAr: "تنفيذ جميع الأبواب والنوافذ من قطاعات الـ UPVC والألوميتال في جميع القطاعات لعزل مثالي للصوت والحرارة والأتربة.",
-      specsEn: ["Multi-chamber UPVC & thermal-break aluminum profiles", "Double & triple glazing with argon sealing", "Tilt-and-turn, sliding, and hinged configurations", "Heavy-duty European hardware & multipoint locks"],
-      specsAr: ["قطاعات متعددة الغرف عازلة للصوت والحرارة", "زجاج مزدوج أو ثلاثي محكم الغلق", "أنظمة مفصلي، جرار، وقلّاب", "إكسسوارات ومفصلات أوروبية عالية التحمل"],
-      appsEn: ["Residential Compounds", "Villas & Apartments", "Medical Facilities", "Offices"],
-      appsAr: ["الكمبوندات السكنية", "الفلل والشقق", "المستشفيات والعيادات", "المكاتب الإدارية"]
+      "id": "svc-04",
+      "num": "04",
+      "titleAr": "أتمتة الأنظمة والمحركات الذكية (Smart Automation)",
+      "titleEn": "Smart Motorization & Remote Control Integration",
+      "descAr": "دمج مواتير التحكم عن بُعد والحساسات الذكية وإضاءات الـ LED في البرجولات، الحوائط الزجاجية، شيش الحصيرة، والأسقف المتحركة.",
+      "descEn": "Seamless integration of silent tubular motors, remote/app controls, wind-rain sensors, and architectural LED lighting.",
+      "tagsAr": [
+        "تحكم بالريموت",
+        "ربط سمارت هوم",
+        "مواتير أوروبية"
+      ],
+      "tagsEn": [
+        "Remote Automation",
+        "Smart Home Ready",
+        "Silent Motors"
+      ]
     },
     {
-      id: 111,
-      division: "interior",
-      icon: "shutter",
-      nameEn: "Roller Shutters (All Types)",
-      nameAr: "شيش الحصيرة بجميع أنواعه",
-      briefEn: "Protective foam-filled aluminum and extruded security roller shutters with manual or smart motorized operation.",
-      briefAr: "توريد وتركيب شيش الحصيرة الحماية والمعزول بالفوم، بتشغيل يدوي أو بمواتير كهربائية سمارت.",
-      specsEn: ["Polyurethane foam-filled or heavy extruded slats", "Somfy / smart remote & wall-switch motors", "Total blackout, heat reduction & acoustic privacy", "Anti-lift security locking mechanisms"],
-      specsAr: ["شرائح معزولة بالفوم أو شرائح حماية مصمتة", "مواتير كهربائية بالريموت أو المفتاح الذكي", "عزل تام للضوء وتقليل استهلاك التكييف", "أنظمة أمان ضد الرفع والاقتحام"],
-      appsEn: ["Bedrooms & Villas", "Ground-Floor Offices", "Retail Storefronts", "Banks"],
-      appsAr: ["غرف النوم والفلل", "المكاتب الأرضية", "المحلات التجارية", "البنوك"]
+      "id": "svc-05",
+      "num": "05",
+      "titleAr": "التوريد والتركيب القياسي في جميع محافظات مصر",
+      "titleEn": "Nationwide Turnkey Delivery & Certified Installation",
+      "descAr": "فرق تركيب هندسية متخصصة تنفذ المشروعات السكنية والتجارية والساحلية في القاهرة، الساحل الشمالي، السخنة، الغردقة، والصعيد.",
+      "descEn": "Specialized installation teams executing projects on schedule across Cairo, New Capital, North Coast, Ain Sokhna, and Red Sea.",
+      "tagsAr": [
+        "التزام بالمواعيد",
+        "تغطية كافة المحافظات",
+        "إشراف هندسي"
+      ],
+      "tagsEn": [
+        "On-Time Delivery",
+        "Nationwide Coverage",
+        "Site Supervision"
+      ]
     },
     {
-      id: 112,
-      division: "interior",
-      icon: "blinds",
-      nameEn: "Vertical Motorized Blinds",
-      nameAr: "الستائر الرول أب الكهربائية",
-      briefEn: "Automated sunscreen, blackout, and vertical motorized roller blinds tailored for double-height glass facades and offices.",
-      briefAr: "ستائر رول أب كهربائية بالريموت، خامات بلاك أوت وصن سكرين مثالية للواجهات الزجاجية والمكاتب والفلل.",
-      specsEn: ["Silent tubular motors with remote & app integration", "Sunscreen (1%–5% openness) & 100% Blackout fabrics", "Custom widths for panoramic glass windows", "Seamless ceiling pelmet concealment"],
-      specsAr: ["مواتير هادئة التحكم بالريموت أو الهاتف", "أقمشة صن سكرين وبلاك أوت عالية الجودة", "مقاسات مخصصة للواجهات الزجاجية المرتفعة", "إمكانية الإخفاء داخل الجبس بورد"],
-      appsEn: ["Executive Offices", "Living Rooms", "Conference Halls", "Clinics"],
-      appsAr: ["المكاتب التنفيذية", "غرف المعيشة", "قاعات الاجتماعات", "العيادات"]
-    },
-    {
-      id: 123,
-      division: "interior",
-      icon: "shower",
-      nameEn: "Acrylic & Glass Shower Cabins",
-      nameAr: "كبائن الشاور الأكريليك والزجاج",
-      briefEn: "Watertight custom-fitted shower enclosures in acrylic and tempered glass with rust-proof stainless steel hardware.",
-      briefAr: "تصميم وتركيب كبائن الشاور الأكريليك والسيكوريت بمقاسات مخصصة وإكسسوارات استانلس مقاومة للصدأ.",
-      specsEn: ["Hinged, sliding, and corner-entry layouts", "Clear, frosted, or sandblasted safety panels", "304 stainless steel rollers & hinges", "Silicone & magnetic anti-leak door seals"],
-      specsAr: ["تصميمات جرار، مفصلي، وزاوية", "خامات شفافة أو مصنفرة مقاومة للكسر", "إكسسوارات استانلس ستيل 304 غير قابلة للصدأ", "جوانات مغناطيسية مانعة لتسرب المياه"],
-      appsEn: ["Master Bathrooms", "Luxury Hotels", "Health Clubs & Spas", "Apartments"],
-      appsAr: ["الحمامات الرئيسية", "الفنادق الفاخرة", "النوادي الصحية والسبا", "الشقق السكنية"]
-    },
-    {
-      id: 62,
-      division: "interior",
-      icon: "matte",
-      nameEn: "All Types of Matte & Frosted Glass",
-      nameAr: "جميع أنواع الزجاج المصنفر (المات)",
-      briefEn: "Acid-etched, sandblasted, and decorative matte glass partitions combining natural daylight diffusion with visual privacy.",
-      briefAr: "توريد وتركيب كافة أنواع الزجاج المصنفر والمعالج لتوفير الخصوصية مع تمرير الإضاءة الطبيعية في المكاتب والمنازل.",
-      specsEn: ["Full satin acid-etched or custom geometric bands", "Tempered safety glazing from 8mm to 12mm", "Anti-fingerprint surface options", "Compatible with frameless office partition profiles"],
-      specsAr: ["تعتيم كامل أو نقشات هندسية مخصصة", "زجاج مقوى سيكوريت بسمك 8 إلى 12 مم", "معالجة مقاومة لبصمات الأصابع وسهلة التنظيف", "مثالي لقواطيع المكاتب والواجهات الداخلية"],
-      appsEn: ["Office Partitions", "Medical Clinics", "Interior Doors", "Bathrooms"],
-      appsAr: ["فواصل المكاتب", "العيادات الطبية", "الأبواب الداخلية", "الحمامات"]
-    },
-    {
-      id: 113,
-      division: "glass",
-      icon: "tempered",
-      nameEn: "Fixed Tempered (Securit) Glass",
-      nameAr: "الزجاج الثابت السيكوريت",
-      briefEn: "High-impact 10mm–12mm thermally toughened Securit glass installations for storefronts, office partitions, and facades.",
-      briefAr: "تركيب واجهات وفواصل الزجاج السيكوريت الثابت المعالج حرارياً بمتانة فائقة وأمان تام للمحلات والمكاتب.",
-      specsEn: ["10mm & 12mm certified tempered safety glass", "Minimal aluminum U-channels or spider fittings", "Crystal clear, extra-clear, bronze & grey tints", "High thermal & impact resistance"],
-      specsAr: ["زجاج سيكوريت معتمد بسمك 10 و12 مم", "تركيب بقطاعات مخفية أو إكسسوارات سبايدر", "ألوان شفاف، فاميه، برونزي، وأخضر", "تحمل عالٍ للصدمات وتغيرات الحرارة"],
-      appsEn: ["Retail Shops", "Corporate Lobbies", "Bank Branches", "Interior Dividers"],
-      appsAr: ["المحلات والمولات", "مداخل الشركات", "فروع البنوك", "القواطيع الداخلية"]
-    },
-    {
-      id: 114,
-      division: "glass",
-      icon: "sliding",
-      nameEn: "Sliding Glass Systems",
-      nameAr: "الزجاج السلايدينج (الجرار)",
-      briefEn: "Smooth frameless and slim-frame sliding glass door systems for effortless indoor-outdoor flow and space saving.",
-      briefAr: "أنظمة الأبواب والواجهات الزجاجية الجرارة بدون فواصل عريضة لسهولة الحركة وتوفير المساحة والربط البصري.",
-      specsEn: ["Soft-close precision multi-track rollers", "Frameless or ultra-slim aluminum interlocks", "Recessed floor tracks for barrier-free access", "Integrated key-lock & brush weather seals"],
-      specsAr: ["أنظمة جرار متعددة المسارات سهلة الانزلاق", "تصميم فريمليس أو بقطاعات ألومنيوم رفيعة", "مجاري أرضية غاطسة لسهولة المرور", "أقفال أمان وفرش عازلة للأتربة"],
-      appsEn: ["Balconies & Patios", "Showrooms", "Cafés & Restaurants", "Garden Entrances"],
-      appsAr: ["التراسات والبلكونات", "المعارض", "الكافيهات والمطاعم", "مداخل الحدائق"]
-    },
-    {
-      id: 115,
-      division: "glass",
-      icon: "folding",
-      nameEn: "Folding (Bi-Fold) Glass Walls",
-      nameAr: "الزجاج الفولدينج (القابل للطي)",
-      briefEn: "Concertina bi-fold glass wall panels that stack neatly to one side, creating up to 95% clear unobstructed openings.",
-      briefAr: "واجهات زجاجية قابلة للطي تتجمع بالكامل على جانب واحد لتفتح المساحة بنسبة تصل إلى 95% عند الرغبة.",
-      specsEn: ["Up to 95% clear panoramic opening", "Heavy-duty top-hung ball-bearing carriages", "Tempered single or double insulated glass", "Wind-locking intermediate hinges"],
-      specsAr: ["فتح كامل للمساحة بنسبة تصل إلى 95%", "تعليق علوي برمان بلي عالي التحمل", "متاح بزجاج سيكوريت مفرد أو دبل عازل", "مفصلات تثبيت محكمة ضد الرياح"],
-      appsEn: ["Restaurants & Lounges", "Poolside Cabanas", "Villa Terraces", "Commercial Fronts"],
-      appsAr: ["المطاعم واللاونجات", "مناطق حمامات السباحة", "تراسات الفلل", "الواجهات التجارية"]
-    },
-    {
-      id: 116,
-      division: "glass",
-      icon: "guillotine",
-      nameEn: "Vertical Motorized Glass Walls",
-      nameAr: "الحوائط الزجاجية الكهربائية (جيليوتين)",
-      briefEn: "Motorized guillotine-style vertical retracting glass walls that double as an upper windshield balustrade when opened.",
-      briefAr: "نظام الحوائط الزجاجية الكهربائية الرأسية المتحركة بالريموت، تعمل كحاجز زجاجي آمن عند الفتح وعزل كامل عند الإغلاق.",
-      specsEn: ["Remote-controlled motorized vertical lift", "Double-glazed safety glass with chain/belt drive", "Acts as a 1.1m glass balustrade when lowered", "Ideal for wind protection & climate zoning"],
-      specsAr: ["تحكم كامل بالريموت في الرفع والخفض الرأسي", "زجاج مزدوج أو سيكوريت مدعوم بسلاسل متينة", "يشكل حاجز حماية زجاجي عند الفتح", "مثالي لحجب الرياح وتكييف المساحات المفتوحة"],
-      appsEn: ["Cafés & Rooftops", "Hotels & Seafront Decks", "Pergola Enclosures", "Terraces"],
-      appsAr: ["الكافيهات والروف", "واجهات الفنادق الشاطئية", "تقفيل البرجولات", "التراسات"]
-    },
-    {
-      id: 117,
-      division: "glass",
-      icon: "skylight",
-      nameEn: "Panoramic Skylight Roofs",
-      nameAr: "الأسقف البانورامية (السكاي لايت)",
-      briefEn: "Architectural fixed glazed skylights flooding atriums, staircases, and courtyards with natural zenith daylight.",
-      briefAr: "تنفيذ الأسقف الزجاجية البانورامية الثابتة لإدخال الإضاءة الطبيعية للمداخل والأتريوم والسلالم بأمان كامل.",
-      specsEn: ["Laminated safety + tempered insulated double glazing", "Solar-control heat-reflective glass coatings", "Engineered aluminum rafters with condensation gutters", "Flat, pitched, pyramid & barrel-vault geometries"],
-      specsAr: ["زجاج دبل مكون من لامينيتد وسيكوريت للأمان", "معالجة عاكسة لأشعة الشمس وتقليل الحرارة", "قطاعات ألومنيوم بقنوات تصريف التكثيف والمطر", "أشكال مسطحة، هرمية، ومائلة"],
-      appsEn: ["Villa Atriums", "Shopping Malls", "Hospital Lobbies", "Stairwells"],
-      appsAr: ["أتريوم الفلل", "المولات التجارية", "ردهات المستشفيات", "بيوت السلالم"]
-    },
-    {
-      id: 118,
-      division: "glass",
-      icon: "motorRoof",
-      nameEn: "Motorized Retractable Glass Roofs",
-      nameAr: "الأسقف الزجاجية المتحركة",
-      briefEn: "Telescopic motorized glass roof panels sliding smoothly open at the touch of a button for open-air or all-weather dining.",
-      briefAr: "أسقف زجاجية كهربائية متحركة تتيح لك الاستمتاع بالسماء المفتوحة أو الحماية الكاملة من المطر والحرارة بضغطة زر.",
-      specsEn: ["2/3 or 3/4 telescopic opening ratio", "Heavy-duty silent tubular motors & remote", "Insulated safety glass & thermal-break beams", "Built-in rain gutters & EPDM double seals"],
-      specsAr: ["نسبة فتح تصل إلى ثلثي أو ثلاثة أرباع المساحة", "مواتير قوية هادئة بالريموت كنترول", "زجاج أمان معزول وجسور ألومنيوم ثقيلة", "تصريف داخلي لمياه الأمطار وعزل محكم"],
-      appsEn: ["Rooftop Restaurants", "Courtyards & Winter Gardens", "Pool Enclosures", "VIP Lounges"],
-      appsAr: ["مطاعم الروف", "الحدائق الشتوية", "تغطية حمامات السباحة", "صالات كبار الشخصيات"]
-    },
-    {
-      id: 107,
-      division: "glass",
-      icon: "revolving",
-      nameEn: "Revolving & Automatic Glass Doors",
-      nameAr: "الأبواب الزجاجية الدوارة",
-      briefEn: "Architectural revolving and sensor-activated glass entrance systems enhancing building prestige and HVAC energy efficiency.",
-      briefAr: "الأبواب الزجاجية الدوارة والأوتوماتيكية لمداخل الفنادق والأبراج والمستشفيات لتعزيز الفخامة ومنع تسرب الهواء المكيف.",
-      specsEn: ["3-wing & 4-wing manual or automatic revolving doors", "Safety presence sensors & emergency breakout mode", "Tempered curved & flat safety glass wings", "Eliminates air drafts & dust at high-traffic entrances"],
-      specsAr: ["أبواب دوارة ثلاثية ورباعية الأجنحة", "حساسات أمان ووضع فتح الطوارئ", "زجاج سيكوريت مقوس ومسطح عالي الأمان", "تمنع الأتربة وتحافظ على كفاءة التكييف"],
-      appsEn: ["5-Star Hotels", "Corporate Headquarters", "Hospitals", "Shopping Centers"],
-      appsAr: ["الفنادق الكبرى", "المقرات الإدارية", "المستشفيات", "المراكز التجارية"]
-    },
-    {
-      id: 125,
-      division: "glass",
-      icon: "handrail",
-      nameEn: "Tempered Glass Handrails & Balustrades",
-      nameAr: "زجاج سيكوريت وهاندريل ستانلس",
-      briefEn: "Frameless U-channel, spider-point, and stainless-steel-capped tempered glass railings for stairs, balconies, and terraces.",
-      briefAr: "تركيب درابزين الزجاج السيكوريت والهاندريل الإستانلس ستيل للسلالم والبلكونات والتراسات بأمان وفخامة معمارية.",
-      specsEn: ["12mm tempered or 10+10mm laminated glass", "Base-shoe U-channel, standoff pins, or 304 stainless posts", "Top stainless or anodized aluminum cap rails", "Tested for residential & high-traffic public loads"],
-      specsAr: ["زجاج سيكوريت 12 مم أو لامينيتد مزدوج", "تثبيت بقطاع أرضي غاطس، مسامير سبوت، أو قوائم استانلس", "إمكانية إضافة كاب علوي من الإستانلس ستيل", "مطابق لأحمال الأمان في المباني السكنية والعامة"],
-      appsEn: ["Interior Staircases", "Villa Balconies", "Mall Mezzanines", "Pool Decks"],
-      appsAr: ["السلالم الداخلية", "شرفات الفلل", "الميزانين بالمولات", "حواف حمامات السباحة"]
-    },
-    {
-      id: 122,
-      division: "pergolas",
-      icon: "pergola",
-      nameEn: "Smart & Modern Pergolas",
-      nameAr: "البرجولات الذكية والعصرية",
-      briefEn: "Custom bioclimatic aluminum pergolas combining motorized shade roofs, integrated warm LEDs, and optional side glass enclosures.",
-      briefAr: "تصميم وتنفيذ البرجولات الذكية والعصرية من الألومنيوم بإضاءة LED مدمجة وإمكانية دمجها مع الزجاج الكهربائي.",
-      specsEn: ["100% rust-proof structural aluminum frame", "Integrated dimmable LED strip & spot lighting", "Concealed internal rainwater drainage system", "Ready for guillotine or folding glass side closure"],
-      specsAr: ["هيكل ألومنيوم بالكامل مقاوم للصدأ والعوامل الجوية", "إضاءة LED مدمجة قابلة للتحكم", "نظام تصريف مياه أمطار مخفي داخل الأعمدة", "قابلة للتقفيل بواجهات زجاجية متحركة"],
-      appsEn: ["Villa Gardens & Pools", "Clubs & Restaurants", "Rooftops", "Beach Resorts"],
-      appsAr: ["حدائق الفلل وحمامات السباحة", "الأندية والمطاعم", "تراسات الروف", "المنتجعات الساحلية"]
-    },
-    {
-      id: 119,
-      division: "pergolas",
-      icon: "louver",
-      nameEn: "Motorized Louver Pergola Systems",
-      nameAr: "مظلات اللوفر المتحركة",
-      briefEn: "Precision rotating aluminum louver blades adjustable from 0° to 135° for exact sunlight, airflow, and rain control.",
-      briefAr: "أنظمة مظلات اللوفر بشرائح ألومنيوم دوارة تتحكم بدقة في زاوية الشمس والتهوية وتُغلق بإحكام لمنع المطر.",
-      specsEn: ["0°–135° remote-controlled blade rotation", "Watertight interlocking blade profile when closed", "Natural cross-ventilation & heat dissipation", "Custom wood-grain or matte RAL powder finishes"],
-      specsAr: ["دوران للشرائح بالريموت من 0 إلى 135 درجة", "إغلاق محكم بين الشرائح لمنع تسرب المطر", "تهوية طبيعية وتقليل الاحتباس الحراري", "دهانات ألوان خشبية أو RAL حسب الطلب"],
-      appsEn: ["Outdoor Dining Areas", "Patios & Courtyards", "Hotel Terraces", "Commercial Plazas"],
-      appsAr: ["مناطق الضيافة الخارجية", "الحدائق والفناء", "تراسات الفنادق", "الساحات التجارية"]
-    },
-    {
-      id: 121,
-      division: "pergolas",
-      icon: "tent",
-      nameEn: "Motorized Leather / PVC Retractable Tents",
-      nameAr: "المظلات الجلد المتحركة",
-      briefEn: "Heavy-duty motorized blockout PVC / architectural leather membrane roofs built on aluminum tracks for vast open spans.",
-      briefAr: "مظلات جلد (PVC بلاك أوت ثلاثي الطبقات) متحركة كهربائياً على مجاري ألومنيوم لتغطية المساحات الواسعة.",
-      specsEn: ["Triple-layer blackout PVC architectural membrane", "UV, heat, and fire-retardant fabric technology", "Motorized folding travel along aluminum beams", "Spans large club & commercial seating zones"],
-      specsAr: ["نسيج معماري ثلاثي الطبقات عازل للحرارة والشمس", "مقاوم للحريق والأشعة فوق البنفسجية", "فتح وطي كهربائي على مسارات ألومنيوم قوية", "مثالي لتغطية المساحات الواسعة في الكافيهات والأندية"],
-      appsEn: ["Social & Sports Clubs", "Large Cafés", "Wedding & Event Venues", "Terraces"],
-      appsAr: ["الأندية الاجتماعية والرياضية", "الكافيهات الكبرى", "قاعات المناسبات المفتوحة", "التراسات الواسعة"]
-    },
-    {
-      id: 108,
-      division: "pergolas",
-      icon: "parasol",
-      nameEn: "Smart Movable Parasols & Umbrellas",
-      nameAr: "الشماسي الذكية المتحركة",
-      briefEn: "Cantilever and telescopic smart architectural umbrellas offering flexible heavy-wind shading for cafés, clubs, and pool decks.",
-      briefAr: "الشماسي الذكية المتحركة والجانبية لتوفير التظليل المرن والعصري للمطاعم والكافيهات ومحيط حمامات السباحة.",
-      specsEn: ["360° rotating side-pole or center-mast designs", "Water-repellent & UV-blocking acrylic canvas", "Motorized/crank effortless opening with LED option", "Weighted stone or bolted deck bases"],
-      specsAr: ["تصاميم بذراع جانبي دوار 360 درجة أو عمود مركزي", "أقمشة أكريليك معالجة ضد الماء والشمس", "فتح سهل وإمكانية إضافة إضاءة داخلية", "قواعد تثبيت ثقيلة مقاومة للرياح"],
-      appsEn: ["Poolside Decks", "Outdoor Cafés", "Resort Beaches", "Private Gardens"],
-      appsAr: ["جوانب حمامات السباحة", "الكافيهات الخارجية", "شواطئ المنتجعات", "الحدائق الخاصة"]
+      "id": "svc-06",
+      "num": "06",
+      "titleAr": "خدمات ما بعد البيع والضمان والصيانة الدورية",
+      "titleEn": "Warranty Coverage & Preventive Maintenance",
+      "descAr": "ضمان معتمد على القطاعات والإكسسوارات والمواتير مع دعم فني وصيانة دورية تحافظ على كفاءة التشغيل والعزل لسنوات طويلة.",
+      "descEn": "Comprehensive warranty on profiles, hardware, and motors backed by responsive technical support and periodic maintenance.",
+      "tagsAr": [
+        "ضمان شامل",
+        "قطع غيار أصلية",
+        "دعم فني سريع"
+      ],
+      "tagsEn": [
+        "Full Warranty",
+        "Genuine Hardware",
+        "Dedicated Support"
+      ]
     }
   ],
-
-  projects: [
-    { id: 120, nameEn: "Al Hayah University, New Cairo", nameAr: "جامعة الحياة — التجمع الخامس", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "education", sectorEn: "University", sectorAr: "مؤسسة تعليمية" },
-    { id: 121, nameEn: "Royal Club, New Cairo", nameAr: "نادي رويال — التجمع الخامس", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "club", sectorEn: "Sports & Social Club", sectorAr: "نادٍ رياضي واجتماعي" },
-    { id: 122, nameEn: "Wadi Degla Club, New Assiut", nameAr: "نادي وادي دجلة — أسيوط الجديدة", region: "upper-delta", regionEn: "New Assiut", regionAr: "أسيوط الجديدة", sector: "club", sectorEn: "Sports Club", sectorAr: "نادٍ رياضي" },
-    { id: 123, nameEn: "Wadi Degla Club, New Damietta", nameAr: "نادي وادي دجلة — دمياط الجديدة", region: "upper-delta", regionEn: "New Damietta", regionAr: "دمياط الجديدة", sector: "club", sectorEn: "Sports Club", sectorAr: "نادٍ رياضي" },
-    { id: 124, nameEn: "River Walk Mall, New Cairo", nameAr: "مول ريفر ووك — القاهرة الجديدة", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "commercial", sectorEn: "Commercial Mall", sectorAr: "مركز تجاري" },
-    { id: 125, nameEn: "Lotus Club, New Cairo", nameAr: "نادي اللوتس — القاهرة الجديدة", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "club", sectorEn: "Social Club", sectorAr: "نادٍ اجتماعي" },
-    { id: 126, nameEn: "Neopolis Compound, Villa Model", nameAr: "كمبوند نيوبوليس — نموذج الفلل", region: "new-cairo", regionEn: "Mostakbal City", regionAr: "مدينة المستقبل", sector: "residential", sectorEn: "Residential Villas", sectorAr: "كمبوند فلل" },
-    { id: 127, nameEn: "Police Academy, New Cairo", nameAr: "مبنى أكاديمية الشرطة — القاهرة الجديدة", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "education", sectorEn: "Academy / Public", sectorAr: "مبنى أكاديمي" },
-    { id: 128, nameEn: "Pyramids Walk, Morshedy Group", nameAr: "بيراميدز ووك — معمار المرشدي", region: "october", regionEn: "Giza / October", regionAr: "أكتوبر / الجيزة", sector: "residential", sectorEn: "Residential & Retail", sectorAr: "مشروع سكني وتجاري" },
-    { id: 129, nameEn: "New Administrative Capital (R3)", nameAr: "العاصمة الإدارية الجديدة (R3)", region: "new-cairo", regionEn: "New Capital", regionAr: "العاصمة الإدارية", sector: "residential", sectorEn: "Residential District", sectorAr: "حي سكني متكامل" },
-    { id: 130, nameEn: "Crystal Plaza Mini Compound", nameAr: "ميني كمبوند كريستال بلازا", region: "maadi", regionEn: "Maadi / Ring Rd", regionAr: "المعادي / الدائري", sector: "residential", sectorEn: "Mini Compound", sectorAr: "ميني كمبوند" },
-    { id: 131, nameEn: "Promenade Compound, New Cairo", nameAr: "كمبوند بروميناد — التجمع الخامس", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 132, nameEn: "Katameya Gate Compound, Maadi", nameAr: "كمبوند قطامية جيت — المعادي", region: "maadi", regionEn: "Maadi", regionAr: "المعادي", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 133, nameEn: "Zahra North Coast Compound", nameAr: "كمبوند زهرة — الساحل الشمالي", region: "north-coast", regionEn: "North Coast", regionAr: "الساحل الشمالي", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 134, nameEn: "El Gouna Villas Model, Hurghada", nameAr: "نموذج فلل الجونة — الغردقة", region: "sokhna-redsea", regionEn: "Hurghada", regionAr: "الغردقة", sector: "resort", sectorEn: "Luxury Villas", sectorAr: "فلل سياحية" },
-    { id: 135, nameEn: "Tijaan 1 Compound, Zahraa El Maadi", nameAr: "كمبوند تيجان 1 — زهراء المعادي", region: "maadi", regionEn: "Zahraa El Maadi", regionAr: "زهراء المعادي", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 136, nameEn: "Tijaan 2 Compound, Zahraa El Maadi", nameAr: "كمبوند تيجان 2 — زهراء المعادي", region: "maadi", regionEn: "Zahraa El Maadi", regionAr: "زهراء المعادي", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 137, nameEn: "Club Town", nameAr: "كمبوند كلوب تاون (Club Town)", region: "maadi", regionEn: "Maadi", regionAr: "المعادي", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 138, nameEn: "Rehana Avenue Compound, Maadi", nameAr: "ميني كمبوند ريحانة أفينيو — المعادي", region: "maadi", regionEn: "Zahraa El Maadi", regionAr: "زهراء المعادي", sector: "residential", sectorEn: "Residential Compound", sectorAr: "ميني كمبوند" },
-    { id: 139, nameEn: "Showroom Rehana Avenue Compound, Maadi", nameAr: "الشو رووم ريحانة أفينيو — المعادي", region: "maadi", regionEn: "Zahraa El Maadi", regionAr: "زهراء المعادي", sector: "commercial", sectorEn: "Showroom / Facade", sectorAr: "معرض وواجهة تجارية" },
-    { id: 140, nameEn: "Porto Golf Compound, North Coast", nameAr: "كمبوند بورتو جولف — الساحل الشمالي", region: "north-coast", regionEn: "North Coast", regionAr: "الساحل الشمالي", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 142, nameEn: "Blumar Sidi Abdel Rahman Compound", nameAr: "كمبوند بلومار — سيدي عبد الرحمن", region: "north-coast", regionEn: "Sidi Abdel Rahman", regionAr: "سيدي عبد الرحمن", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 143, nameEn: "Hills Sokhna Compound", nameAr: "كمبوند هيلز — العين السخنة", region: "sokhna-redsea", regionEn: "Ain Sokhna", regionAr: "العين السخنة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 144, nameEn: "Marina Wadi Degla Compound, Ain Sokhna", nameAr: "كمبوند مارينا وادي دجلة — السخنة", region: "sokhna-redsea", regionEn: "Ain Sokhna", regionAr: "العين السخنة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 145, nameEn: "Marina Golf Compound, North Coast", nameAr: "كمبوند مارينا جولف — الساحل الشمالي", region: "north-coast", regionEn: "North Coast", regionAr: "الساحل الشمالي", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 146, nameEn: "Degla Gardens Compound, 6th of October City", nameAr: "كمبوند دجلة جاردنز — 6 أكتوبر", region: "october", regionEn: "6th of October", regionAr: "6 أكتوبر", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 147, nameEn: "Porto New Minya", nameAr: "كمبوند بورتو المنيا الجديدة", region: "upper-delta", regionEn: "New Minya", regionAr: "المنيا الجديدة", sector: "residential", sectorEn: "Integrated City", sectorAr: "مدينة سكنية" },
-    { id: 148, nameEn: "Neopolis Compound", nameAr: "كمبوند مشروع نيوبوليس", region: "new-cairo", regionEn: "Mostakbal City", regionAr: "مدينة المستقبل", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 149, nameEn: "One Katameya Compound", nameAr: "كمبوند وان قطامية", region: "maadi", regionEn: "Katameya / Maadi", regionAr: "القطامية / المعادي", sector: "residential", sectorEn: "Mixed-Use Compound", sectorAr: "كمبوند سكني وإداري" },
-    { id: 150, nameEn: "Blumar Hurghada Compound", nameAr: "كمبوند بلومار الغردقة — وادي دجلة", region: "sokhna-redsea", regionEn: "Hurghada", regionAr: "الغردقة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 151, nameEn: "Telal El Sokhna Compound", nameAr: "كمبوند تلال السخنة", region: "sokhna-redsea", regionEn: "Ain Sokhna", regionAr: "العين السخنة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 152, nameEn: "Blumar Sokhna Compound", nameAr: "كمبوند بلومار السخنة", region: "sokhna-redsea", regionEn: "Ain Sokhna", regionAr: "العين السخنة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 153, nameEn: "Murano Sokhna Compound", nameAr: "كمبوند مورانو السخنة", region: "sokhna-redsea", regionEn: "Ain Sokhna", regionAr: "العين السخنة", sector: "resort", sectorEn: "Coastal Resort", sectorAr: "منتجع ساحلي" },
-    { id: 154, nameEn: "Promenade Compound, 6th of October City", nameAr: "كمبوند بروميناد — 6 أكتوبر", region: "october", regionEn: "6th of October", regionAr: "6 أكتوبر", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 155, nameEn: "State Council Compound, New Cairo", nameAr: "كمبوند مجلس الدولة — القاهرة الجديدة", region: "new-cairo", regionEn: "New Cairo", regionAr: "القاهرة الجديدة", sector: "residential", sectorEn: "Residential Compound", sectorAr: "كمبوند سكني" },
-    { id: 156, nameEn: "Police Hospital, El Shorouk", nameAr: "مستشفى الشرطة — الشروق", region: "new-cairo", regionEn: "El Shorouk", regionAr: "الشروق", sector: "healthcare", sectorEn: "Hospital / Healthcare", sectorAr: "منشأة طبية" },
-    { id: 157, nameEn: "Wadi Degla - Nile Corniche", nameAr: "وادي دجلة — كورنيش النيل", region: "maadi", regionEn: "Nile Corniche", regionAr: "كورنيش النيل", sector: "commercial", sectorEn: "Landmark Facade", sectorAr: "مقر ومشروع رئيسي" },
-    { id: 158, nameEn: "Police Hospital, Agouza", nameAr: "مستشفى الشرطة — العجوزة", region: "october", regionEn: "Agouza / Giza", regionAr: "العجوزة / الجيزة", sector: "healthcare", sectorEn: "Hospital / Healthcare", sectorAr: "منشأة طبية" }
-  ],
-
-  projectFilters: [
-    { id: "all", labelEn: "All Projects (38)", labelAr: "جميع المشاريع (38)" },
-    { id: "new-cairo", labelEn: "New Cairo & Capital", labelAr: "القاهرة الجديدة والعاصمة" },
-    { id: "maadi", labelEn: "Maadi & Corniche", labelAr: "المعادي وكورنيش النيل" },
-    { id: "sokhna-redsea", labelEn: "Sokhna & Hurghada", labelAr: "السخنة والغردقة" },
-    { id: "north-coast", labelEn: "North Coast", labelAr: "الساحل الشمالي" },
-    { id: "october", labelEn: "6th of October & Giza", labelAr: "أكتوبر والجيزة" },
-    { id: "upper-delta", labelEn: "Assiut, Minya & Damietta", labelAr: "أسيوط والمنيا ودمياط" }
-  ],
-
-  partners: [
-    "Wadi Degla Developments",
-    "Wadi Degla Clubs",
-    "Memaar Al Morshedy",
-    "Porto Group",
-    "Royal Club New Cairo",
-    "Al Hayah University",
-    "Police Academy Egypt",
-    "Police Hospitals",
-    "Lotus Club",
-    "Telal Developments",
-    "El Gouna Villas",
-    "State Council Egypt"
-  ],
-
-  highlights: [
+  "projects": [
     {
-      id: 26,
-      dateEn: "01 Dec 2026",
-      dateAr: "01 ديسمبر 2026",
-      tagEn: "Club Execution",
-      tagAr: "مشروعات الأندية",
-      titleEn: "Royal Club, New Cairo",
-      titleAr: "نادي رويال — التجمع الخامس",
-      summaryEn: "Architectural glass facades, smart outdoor pergolas, and precision aluminum joinery engineered to handle high-volume social and sports club usage in New Cairo.",
-      summaryAr: "تنفيذ واجهات زجاجية معمارية وبرجولات ذكية وأعمال ألوميتال عالية التحمل في نادي رويال بالتجمع الخامس."
+      "id": "proj-01",
+      "titleAr": "نادي رويال الرياضي — التجمع الخامس",
+      "titleEn": "Royal Sports & Social Club — New Cairo",
+      "locationAr": "القاهرة الجديدة — التجمع الخامس",
+      "locationEn": "New Cairo — Fifth Settlement",
+      "category": "clubs",
+      "sectorAr": "أندية ومنشآت رياضية",
+      "sectorEn": "Sports & Social Clubs",
+      "divisionsAr": "واجهات كيرتن وول • برجولات ذكية • حوائط زجاجية متحركة",
+      "divisionsEn": "Curtain Walls • Smart Pergolas • Motorized Guillotine Glass",
+      "descAr": "تنفيذ منظومة متكاملة من الواجهات الزجاجية المعمارية والبرجولات الذكية المزودة بإضاءة LED وحوائط زجاجية متحركة لمناطق الضيافة والمطاعم الرئيسية بالنادي.",
+      "descEn": "Turnkey execution of structural glass facades, motorized bioclimatic pergolas with integrated LED channels, and retractable glass enclosures across the club's main hospitality terraces.",
+      "video": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "images": [
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80"
+      ]
     },
     {
-      id: 25,
-      dateEn: "01 Dec 2026",
-      dateAr: "01 ديسمبر 2026",
-      tagEn: "Project Spotlight",
-      tagAr: "أحدث الإنجازات",
-      titleEn: "Integrated Facades & Outdoor Automation Across Egypt",
-      titleAr: "حلول الواجهات والتظليل الذكي في مختلف المحافظات",
-      summaryEn: "Expanding turnkey aluminum, Securit glass, guillotine walls, and bioclimatic louver installations across 38 landmark residential, healthcare, and hospitality developments.",
-      summaryAr: "توسع مستمر في تنفيذ الواجهات والزجاج السيكوريت والحوائط المتحركة واللوفر في 38 مشروعاً سكنياً وطبياً وسياحياً."
+      "id": "proj-02",
+      "titleAr": "مول ريفر ووك — القاهرة الجديدة",
+      "titleEn": "River Walk Commercial Mall — New Cairo",
+      "locationAr": "القاهرة الجديدة",
+      "locationEn": "New Cairo",
+      "category": "commercial",
+      "sectorAr": "مولات ومراكز تجارية",
+      "sectorEn": "Commercial & Retail",
+      "divisionsAr": "كيرتن وول وكلادينج • سكاي لايت بانورامي • واجهات سيكوريت",
+      "divisionsEn": "Curtain Walls & Cladding • Panoramic Skylights • Securit Storefronts",
+      "descAr": "تصميم وتنفيذ الواجهات الزجاجية الهيكلية وأسقف السكاي لايت البانورامية وواجهات المحلات من الزجاج السيكوريت المقوى 12 مم مع مداخل أوتوماتيكية.",
+      "descEn": "Structural curtain wall glazing, central atrium solar-control skylights, and 12mm frameless Securit retail storefronts with sensor entrance doors.",
+      "video": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "images": [
+        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-03",
+      "titleAr": "نموذج فلل الجونة — الغردقة",
+      "titleEn": "El Gouna Luxury Villas — Hurghada",
+      "locationAr": "الجونة — البحر الأحمر",
+      "locationEn": "El Gouna — Red Sea",
+      "category": "coastal",
+      "sectorAr": "منتجعات وفلل ساحلية",
+      "sectorEn": "Coastal Resorts & Villas",
+      "divisionsAr": "زجاج فولدينج وسلايدينج • برجولات لوفر • هاندريل زجاجي",
+      "divisionsEn": "Folding & Sliding Glass • Louver Pergolas • Glass Balustrades",
+      "descAr": "تجهيز الفلل الساحلية بواجهات زجاجية قابلة للطي تفتح بالكامل على المسابح، مع مظلات لوفر مقاومة للملوحة وهاندريل زجاجي غاطس بدون قوائم.",
+      "descEn": "Coastal-grade bi-fold panoramic glass walls opening onto private pools, marine-anodized louver pergolas, and frameless base-shoe glass balustrades.",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-04",
+      "titleAr": "جامعة الحياة وأكاديمية الشرطة — القاهرة الجديدة",
+      "titleEn": "Al Hayah University & Institutional Campus — New Cairo",
+      "locationAr": "القاهرة الجديدة",
+      "locationEn": "New Cairo",
+      "category": "institutional",
+      "sectorAr": "جامعات ومؤسسات كبرى",
+      "sectorEn": "Universities & Institutions",
+      "divisionsAr": "واجهات ألومنيوم وكيرتن وول • أنظمة عزل صوتي • مداخل زجاجية",
+      "divisionsEn": "Curtain Walls • Acoustic Aluminum Joinery • Glass Entrances",
+      "descAr": "توريد وتركيب واجهات الألومنيوم المعزولة صوتياً وحرارياً للقاعات الدراسية والمباني الإدارية وفق أدق المواصفات الهندسية والجداول الزمنية.",
+      "descEn": "Large-scale acoustic and thermal-break aluminum facades, lecture-hall fenestration, and heavy-traffic glazed entrances.",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1486325212027-8081e485255e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-05",
+      "titleAr": "كمبوند زهرة ومارينا جولف — الساحل الشمالي",
+      "titleEn": "Zahra & Marina Golf Compounds — North Coast",
+      "locationAr": "سيدي عبد الرحمن — الساحل الشمالي",
+      "locationEn": "Sidi Abdel Rahman — North Coast",
+      "category": "coastal",
+      "sectorAr": "منتجعات وفلل ساحلية",
+      "sectorEn": "Coastal Resorts & Villas",
+      "divisionsAr": "قطاعات UPVC مضادة للملوحة • شيش حصيرة كهربائي • شماسي ذكية",
+      "divisionsEn": "Marine UPVC Systems • Motorized Shutters • Smart Parasols",
+      "descAr": "تنفيذ شبابيك وأبواب UPVC عالية العزل ومقاومة للرطوبة والملوحة مع شيش حصيرة كهربائي بالريموت وتظليل ذكي للتراسات وحمامات السباحة.",
+      "descEn": "Salt-resistant UPVC windows and patio doors paired with motorized security roller shutters and poolside smart shading.",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-06",
+      "titleAr": "كمبوند نيوبوليس والحي السكني R3 — العاصمة والمستقبل",
+      "titleEn": "Neopolis Villas & New Capital R3 Residences",
+      "locationAr": "مدينة المستقبل والعاصمة الإدارية",
+      "locationEn": "Mostakbal City & New Capital",
+      "category": "residential",
+      "sectorAr": "كمبوندات سكنية راقية",
+      "sectorEn": "Luxury Residential Compounds",
+      "divisionsAr": "قطاعات ألوميتال معمارية • كبائن شاور فريمليس • شيش حصيرة",
+      "divisionsEn": "Architectural Aluminum • Frameless Shower Cabins • Roller Shutters",
+      "descAr": "تسليم متكامل لأعمال الألوميتال المعماري، كبائن الشاور السيكوريت، وشيش الحصيرة الكهربائي لنماذج الفلل والوحدات السكنية الفاخرة.",
+      "descEn": "Complete architectural aluminum joinery, custom frameless tempered glass shower enclosures, and motorized blackout shutters.",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
+      ]
+    }
+  ],
+  "projectCategories": [
+    {
+      "id": "all",
+      "labelAr": "كل المشاريع",
+      "labelEn": "All Projects"
+    },
+    {
+      "id": "residential",
+      "labelAr": "كمبوندات وفلل سكنية",
+      "labelEn": "Residential & Villas"
+    },
+    {
+      "id": "commercial",
+      "labelAr": "مولات ومباني تجارية",
+      "labelEn": "Commercial & Malls"
+    },
+    {
+      "id": "clubs",
+      "labelAr": "أندية رياضية واجتماعية",
+      "labelEn": "Sports & Social Clubs"
+    },
+    {
+      "id": "coastal",
+      "labelAr": "منتجعات ساحلية",
+      "labelEn": "Coastal Resorts"
+    },
+    {
+      "id": "institutional",
+      "labelAr": "جامعات ومؤسسات",
+      "labelEn": "Universities & Institutions"
     }
   ]
 };

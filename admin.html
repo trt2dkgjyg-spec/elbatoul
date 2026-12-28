@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>استوديو الإدارة — البتول لأعمال الألوميتال</title>
+  <link rel="icon" type="image/png" href="assets/logo-blue.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+  <script defer src="data.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body data-edit-lang="ar">
+
+  <!-- ================= LUXURY STUDIO LOGIN GATE ================= -->
+  <div class="auth-gate hidden" id="login-screen">
+    <div class="auth-card">
+      <div class="auth-crest">
+        <img src="assets/logo-blue.png" alt="البتول لأعمال الألوميتال" />
+      </div>
+      <span class="auth-eyebrow">EL-BATOUL ENTERPRISE CMS • V5</span>
+      <h1>استوديو إدارة البتول</h1>
+      <p>نظام إدارة عالي السرعة مصمم لاستيعاب +500 مشروع منفذ وطلبات العملاء</p>
+
+      <form id="login-form" class="auth-form">
+        <div class="f-field">
+          <label for="admin-pw">كلمة المرور</label>
+          <div class="pw-wrap">
+            <input type="password" id="admin-pw" placeholder="أدخل كلمة المرور..." required autocomplete="current-password" />
+            <button type="button" class="pw-eye" id="toggle-pw-eye" aria-label="إظهار كلمة المرور">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <small class="pw-hint">كلمة المرور الافتراضية: <code>elbatoul2026</code></small>
+        </div>
+
+        <div class="auth-error hidden" id="login-err"></div>
+
+        <button type="submit" class="btn btn-gold btn-block">
+          <span>الدخول إلى استوديو الإدارة</span>
+          <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <a href="index.html" class="auth-back">العودة إلى الموقع الرئيسي</a>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CMS STUDIO SHELL ================= -->
+  <div class="cms-layout" id="admin-shell">
+
+    <!-- Deep-Navy Architectural Sidebar -->
+    <aside class="cms-sidebar">
+      <div class="sb-top">
+        <a href="index.html" target="_blank" class="sb-brand" title="فتح الموقع الرئيسي">
+          <img src="assets/logo-blue.png" alt="البتول" class="sb-logo" />
+          <div class="sb-brand-txt">
+            <strong>البتول — الإدارة</strong>
+            <span id="server-mode-badge">متصل بقاعدة البيانات</span>
+          </div>
+        </a>
+
+        <a href="index.html" target="_blank" class="sb-mobile-view" title="معاينة الموقع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+        </a>
+      </div>
+
+      <nav class="sb-nav" id="sidebar-nav" aria-label="أقسام الإدارة">
+        <button type="button" class="sb-link is-active" data-tab="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+          <span>المشاريع المنفذة</span>
+          <em class="sb-count" id="count-projects">0</em>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="leads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>طلبات العملاء</span>
+          <em class="sb-count is-alert hidden" id="count-leads">0</em>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
+          <span>عن الشركة والعدادات</span>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="divisions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+          <span>الأقسام وألبوم الشغل</span>
+          <em class="sb-count" id="count-divisions">12</em>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="services">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3.5"/></svg>
+          <span>الخدمات الهندسية</span>
+          <em class="sb-count" id="count-services">0</em>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>الأرقام واللينكات والمعرض</span>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>الأمان والنسخ الاحتياطي</span>
+        </button>
+      </nav>
+
+      <div class="sb-capacity-box">
+        <div class="sbc-row">
+          <span>سعة المشاريع (SQLite)</span>
+          <strong id="sb-cap-label">0 / 500+</strong>
+        </div>
+        <div class="sbc-track"><div class="sbc-fill" id="sb-cap-fill" style="width:2%"></div></div>
+        <small>ضغط WebP تلقائي + رفع مجزأ Hostinger</small>
+      </div>
+
+      <div class="sb-bottom">
+        <a href="index.html" target="_blank" class="sb-ext-btn">
+          <span>معاينة الموقع الحي</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <div class="cms-workspace">
+
+      <!-- Clean Sticky Header -->
+      <header class="cms-header">
+        <div class="cms-header-titles">
+          <h1 id="topbar-title">إدارة المشاريع المنفذة (سعة +500 مشروع)</h1>
+          <p id="topbar-sub">أضف مشاريعك بسهولة: حتى 4 صور مضغوطة تلقائياً + فيديو واحد بحد أقصى 50 ثانية</p>
+        </div>
+
+        <div class="cms-header-tools">
+          <!-- Language Filter Switcher: Default Arabic-only for fast 500-project entry! -->
+          <div class="lang-filter" id="editor-lang-filter" role="group" aria-label="لغة التحرير">
+            <button type="button" class="lf-btn is-active" data-elang="ar" title="إدخال سريع بالعربي (الإنجليزي اختياري)">عربي سريع</button>
+            <button type="button" class="lf-btn" data-elang="both">عربي + EN</button>
+            <button type="button" class="lf-btn" data-elang="en">EN فقط</button>
+          </div>
+
+          <button type="button" class="btn btn-gold" id="global-save-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>حفظ ونشر التعديلات</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Offline Static Warning (hidden when running server.js or api.php on Hostinger) -->
+      <div class="offline-banner hidden" id="static-alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span>أنت تتصفح بدون السيرفر — لرفع الصور والفيديوهات وإدارة 500 مشروع شغّل ملف <code>start-server.bat</code> محلياً أو ارفع الموقع على Hostinger.</span>
+      </div>
+
+      <!-- Live KPI Summary Strip -->
+      <div class="kpi-strip" id="kpi-strip">
+        <div class="kpi-card is-highlight">
+          <span class="kpi-lbl">المشاريع المنفذة بالموقع</span>
+          <strong class="kpi-val gold" id="kpi-executed">+0</strong>
+          <small class="kpi-sub" id="kpi-executed-detail">يتحدث تلقائياً في الموقع</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">عملاء يثقون بنا</span>
+          <strong class="kpi-val" id="kpi-clients">+0</strong>
+          <small class="kpi-sub">يظهر في واجهة الموقع</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">الأقسام المعمارية</span>
+          <strong class="kpi-val" id="kpi-divisions">12</strong>
+          <small class="kpi-sub" id="kpi-works-total">ألبوم الأعمال</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">طلبات معاينة جديدة</span>
+          <strong class="kpi-val" id="kpi-leads">0</strong>
+          <small class="kpi-sub" id="kpi-founded-sub">تأسست 2015</small>
+        </div>
+      </div>
+
+      <main class="cms-body" id="cms-body">
+
+        <!-- ================= PANE 1: SCALABLE 500+ EXECUTED PROJECTS (4 PHOTOS + 1 VIDEO <= 50s) ================= -->
+        <section class="cms-pane" id="pane-projects">
+          <div class="split-studio">
+            <!-- Paginated Searchable Selector Rail -->
+            <div class="selector-rail">
+              <div class="rail-header">
+                <div>
+                  <h3>سجل المشاريع (<span id="rail-proj-total">0</span>)</h3>
+                  <small>بحث وتصفح فوري بدون بطء</small>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" id="add-project-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>مشروع جديد</span>
+                </button>
+              </div>
+
+              <!-- Search & Category Filter for 500+ Projects -->
+              <div class="rail-filters">
+                <div class="rail-search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="search" id="proj-admin-search" placeholder="ابحث باسم المشروع أو المنطقة..." />
+                </div>
+                <select id="proj-admin-cat" aria-label="فلتر التصنيف">
+                  <option value="all">كل التصنيفات</option>
+                </select>
+              </div>
+
+              <div class="rail-list" id="projects-list"></div>
+
+              <!-- Pagination Footer -->
+              <div class="rail-pagination" id="proj-pagination">
+                <button type="button" class="pg-btn" id="proj-prev-page" disabled>السابق</button>
+                <span class="pg-info" id="proj-page-info">صفحة 1 من 1</span>
+                <button type="button" class="pg-btn" id="proj-next-page" disabled>التالي</button>
+              </div>
+            </div>
+
+            <!-- Active Project Studio Editor -->
+            <div class="editor-stage" id="project-editor"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 2: CUSTOMER LEADS & SURVEY REQUESTS INBOX ================= -->
+        <section class="cms-pane hidden" id="pane-leads">
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>صندوق طلبات المعاينة والمقايسات من العملاء</h2>
+                <p>كل عميل يملأ نموذج (اطلب معاينة أو عرض سعر) في الموقع يُسجّل طلبه هنا تلقائياً</p>
+              </div>
+              <div class="leads-toolbar">
+                <div class="lang-filter" id="leads-filter-bar">
+                  <button type="button" class="lf-btn is-active" data-lfilter="all">الكل</button>
+                  <button type="button" class="lf-btn" data-lfilter="new">جديد فقط</button>
+                  <button type="button" class="lf-btn" data-lfilter="contacted">تم التواصل</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="refresh-leads-btn">تحديث القائمة</button>
+              </div>
+            </div>
+
+            <div class="leads-grid" id="leads-list-container"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 3: ABOUT COMPANY & AUTO STATS ================= -->
+        <section class="cms-pane hidden" id="pane-about">
+          <div class="studio-grid-2">
+            <!-- Card A: Founding & Live Counters -->
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>تاريخ النشأة والعدادات التلقائية</h2>
+                  <p>أي تعديل هنا أو إضافة مشروع منفذ جديد يُحدّث أرقام الموقع الرئيسي تلقائياً</p>
+                </div>
+              </div>
+
+              <div class="fields-row-3">
+                <div class="f-field">
+                  <label for="ab-foundedYear">سنة نشأة الشركة</label>
+                  <input type="text" id="ab-foundedYear" dir="ltr" placeholder="2015" />
+                </div>
+                <div class="f-field" data-lang-box="ar">
+                  <label for="ab-foundedBadgeAr">عنوان شارة التأسيس (عربي)</label>
+                  <input type="text" id="ab-foundedBadgeAr" placeholder="تأسست الشركة عام" />
+                </div>
+                <div class="f-field" data-lang-box="en">
+                  <label for="ab-foundedBadgeEn">Badge Label (EN - اختياري)</label>
+                  <input type="text" id="ab-foundedBadgeEn" dir="ltr" placeholder="ESTABLISHED IN" />
+                </div>
+              </div>
+
+              <div class="divider-line"></div>
+
+              <div class="fields-row-2">
+                <div class="f-field">
+                  <label for="b-clients">عدد العملاء الذين يثقون بنا</label>
+                  <input type="number" min="0" id="b-clients" dir="ltr" placeholder="300" />
+                  <small class="f-hint">مثال: اكتب <code>300</code> ليظهر <strong>+300 عميل يثق بنا</strong> فوراً في الموقع</small>
+                </div>
+                <div class="f-field">
+                  <label for="b-prev-offset">رصيد المشاريع المنفذة قبل إطلاق الموقع</label>
+                  <input type="number" min="0" id="b-prev-offset" dir="ltr" placeholder="0" />
+                  <small class="f-hint">يُجمع تلقائياً مع المشاريع المضافة باللوحة؛ اجعله <code>0</code> لعد مشاريع اللوحة فقط</small>
+                </div>
+              </div>
+
+              <div class="auto-calc-banner">
+                <div>
+                  <span>إجمالي المشاريع المنفذة المعروض حالياً للزوار</span>
+                  <small>يزيد تلقائياً (+1) مع كل مشروع منفذ تحفظه في اللوحة</small>
+                </div>
+                <strong id="b-auto-projects-preview">+0</strong>
+              </div>
+            </div>
+
+            <!-- Card B: About Photo Upload -->
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>صورة قسم تعريف الشركة</h2>
+                  <p>تُضغط تلقائياً بصيغة WebP عالية الجودة لسرعة فتح الموقع على الموبايل</p>
+                </div>
+              </div>
+
+              <div class="hero-photo-dropzone" id="about-dropzone">
+                <img id="ab-image-preview" src="" alt="" />
+                <div class="dz-overlay">
+                  <label class="dz-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>رفع صورة من جهازك</span>
+                    <input type="file" accept="image/*" id="upload-about-img" />
+                  </label>
+                </div>
+              </div>
+
+              <details class="url-collapse">
+                <summary>أو استخدام رابط صورة مباشر</summary>
+                <div class="f-field" style="margin-top:10px;">
+                  <input type="text" id="ab-image" dir="ltr" placeholder="https://... أو assets/uploads/..." />
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Card C: Company Narrative & Vision -->
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>التعريف بالشركة وقصة التأسيس والرؤية</h2>
+                <p>افصل بين الفقرات بسطر جديد (Enter) ليتم تنسيقها بوضوح في الصفحة</p>
+              </div>
+            </div>
+
+            <div class="fields-row-2">
+              <div class="f-field" data-lang-box="ar">
+                <label for="ab-titleAr">العنوان الرئيسي للقسم (عربي)</label>
+                <input type="text" id="ab-titleAr" placeholder="تعريف بشركة البتول ومسيرة التأسيس" />
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="ab-titleEn">Section Heading (EN - اختياري)</label>
+                <input type="text" id="ab-titleEn" dir="ltr" placeholder="About El-Batoul & Our Founding Story" />
+              </div>
+
+              <div class="f-field" data-lang-box="ar">
+                <label for="ab-bioAr">نص تعريف الشركة ونشأتها (عربي)</label>
+                <textarea id="ab-bioAr" rows="5" placeholder="اكتب نبذة عن الشركة ومتى نشأت وتخصصاتها..."></textarea>
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="ab-bioEn">Company Story & Profile (EN - اختياري)</label>
+                <textarea id="ab-bioEn" dir="ltr" rows="5" placeholder="Write company history and specialties..."></textarea>
+              </div>
+            </div>
+
+            <div class="divider-line"></div>
+
+            <div class="fields-row-2">
+              <div class="f-field" data-lang-box="ar">
+                <label for="ab-visionTitleAr">عنوان فقرة الرؤية (عربي)</label>
+                <input type="text" id="ab-visionTitleAr" />
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="ab-visionTitleEn">Vision Title (EN - اختياري)</label>
+                <input type="text" id="ab-visionTitleEn" dir="ltr" />
+              </div>
+              <div class="f-field" data-lang-box="ar">
+                <label for="ab-visionAr">نص الرؤية والمعايير الهندسية (عربي)</label>
+                <textarea id="ab-visionAr" rows="2"></textarea>
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="ab-visionEn">Vision Statement (EN - اختياري)</label>
+                <textarea id="ab-visionEn" dir="ltr" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 4: 12 DIVISIONS & WORKS ALBUM ================= -->
+        <section class="cms-pane hidden" id="pane-divisions">
+          <div class="split-studio">
+            <div class="selector-rail">
+              <div class="rail-header">
+                <div>
+                  <h3>الأقسام (<span id="div-total-lbl">12</span>)</h3>
+                  <small>اختر قسماً لإدارة صور الشغل بداخله</small>
+                </div>
+                <button type="button" class="btn btn-navy btn-sm" id="add-division-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>قسم جديد</span>
+                </button>
+              </div>
+              <div class="rail-list" id="divisions-list"></div>
+            </div>
+
+            <div class="editor-stage" id="division-editor"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 5: ENGINEERING SERVICES ================= -->
+        <section class="cms-pane hidden" id="pane-services">
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>منظومة الخدمات الهندسية</h2>
+                <p>اضغط على أي خدمة لتوسيعها وتعديل محتواها ثم اضغط حفظ ونشر التعديلات</p>
+              </div>
+              <button type="button" class="btn btn-navy btn-sm" id="add-service-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                <span>إضافة خدمة</span>
+              </button>
+            </div>
+            <div class="services-acc-list" id="services-editor-list"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 6: CONTACT, SOCIALS & SHOWROOM ================= -->
+        <section class="cms-pane hidden" id="pane-contact">
+          <div class="studio-grid-2">
+            <!-- Numbers & Email -->
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>الأرقام الرسمية والواتساب والبريد</h2>
+                  <p>تُعرض جميعها في الكارت الموحد الفخم في نهاية الموقع</p>
+                </div>
+              </div>
+              <div class="fields-row-2">
+                <div class="f-field">
+                  <label for="c-mobile1">رقم الموبايل الأول</label>
+                  <input type="text" id="c-mobile1" dir="ltr" placeholder="+20 1109731916" />
+                </div>
+                <div class="f-field">
+                  <label for="c-mobile2">رقم الموبايل الثاني</label>
+                  <input type="text" id="c-mobile2" dir="ltr" placeholder="+20 1109732015" />
+                </div>
+                <div class="f-field">
+                  <label for="c-landline">الخط الأرضي</label>
+                  <input type="text" id="c-landline" dir="ltr" placeholder="02 27540000" />
+                </div>
+                <div class="f-field">
+                  <label for="c-whatsapp">رقم الواتساب (بكود الدولة مثل 201109731916)</label>
+                  <input type="text" id="c-whatsapp" dir="ltr" placeholder="201109731916" />
+                </div>
+              </div>
+              <div class="f-field" style="margin-top:14px;">
+                <label for="c-gmail">البريد الإلكتروني الرسمي (Gmail)</label>
+                <input type="email" id="c-gmail" dir="ltr" placeholder="elbatoulalumitalworks@gmail.com" />
+              </div>
+            </div>
+
+            <!-- Social Platforms -->
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>روابط منصات التواصل الاجتماعي</h2>
+                  <p>اترك أي منصة فارغة إذا أردت إخفاءها من الموقع</p>
+                </div>
+              </div>
+              <div class="f-field">
+                <label for="c-facebook">صفحة فيسبوك (Facebook)</label>
+                <input type="url" id="c-facebook" dir="ltr" placeholder="https://www.facebook.com/..." />
+              </div>
+              <div class="f-field" style="margin-top:12px;">
+                <label for="c-instagram">حساب إنستجرام (Instagram)</label>
+                <input type="url" id="c-instagram" dir="ltr" placeholder="https://www.instagram.com/..." />
+              </div>
+              <div class="f-field" style="margin-top:12px;">
+                <label for="c-tiktok">حساب تيك توك (TikTok)</label>
+                <input type="url" id="c-tiktok" dir="ltr" placeholder="https://www.tiktok.com/@..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Showroom & Map -->
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>عنوان ومواعيد ولوكيشن المعرض</h2>
+                <p>يظهر مع خريطة جوجل التفاعلية الملونة في قسم تواصل معنا</p>
+              </div>
+            </div>
+
+            <div class="fields-row-2">
+              <div class="f-field" data-lang-box="ar">
+                <label for="c-showroomTitleAr">عنوان المعرض (عربي)</label>
+                <input type="text" id="c-showroomTitleAr" />
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="c-showroomTitleEn">Showroom Title (EN - اختياري)</label>
+                <input type="text" id="c-showroomTitleEn" dir="ltr" />
+              </div>
+              <div class="f-field" data-lang-box="ar">
+                <label for="c-showroomAddressAr">العنوان التفصيلي (عربي)</label>
+                <input type="text" id="c-showroomAddressAr" />
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="c-showroomAddressEn">Detailed Address (EN - اختياري)</label>
+                <input type="text" id="c-showroomAddressEn" dir="ltr" />
+              </div>
+              <div class="f-field" data-lang-box="ar">
+                <label for="c-showroomHoursAr">مواعيد العمل (عربي)</label>
+                <input type="text" id="c-showroomHoursAr" />
+              </div>
+              <div class="f-field" data-lang-box="en">
+                <label for="c-showroomHoursEn">Working Hours (EN - اختياري)</label>
+                <input type="text" id="c-showroomHoursEn" dir="ltr" />
+              </div>
+              <div class="f-field">
+                <label for="c-mapDirectUrl">لينك فتح اللوكيشن على Google Maps</label>
+                <input type="text" id="c-mapDirectUrl" dir="ltr" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+              <div class="f-field">
+                <label for="c-mapEmbedUrl">خريطة العرض (كود iframe أو الإحداثيات مثل 29.9700,31.3160)</label>
+                <input type="text" id="c-mapEmbedUrl" dir="ltr" placeholder="الصق كود Embed أو الإحداثيات" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 7: SECURITY, BACKUP & HOSTINGER STATUS ================= -->
+        <section class="cms-pane hidden" id="pane-settings">
+          <div class="studio-grid-2">
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>حماية لوحة التحكم</h2>
+                  <p>تغيير كلمة المرور الخاصة بدخول استوديو الإدارة</p>
+                </div>
+              </div>
+              <div class="f-field">
+                <label for="new-admin-pw">كلمة المرور الجديدة</label>
+                <input type="password" id="new-admin-pw" placeholder="4 حروف أو أرقام على الأقل" />
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-navy" id="change-pw-btn">تحديث كلمة المرور</button>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>النسخ الاحتياطي واستضافة Hostinger</h2>
+                  <p>قاعدة بيانات SQLite جاهزة للعمل مباشرة على Hostinger عبر <code>api.php</code></p>
+                </div>
+              </div>
+              <div class="hostinger-ready-box">
+                <strong>✓ جاهز لرفع +500 مشروع على Hostinger</strong>
+                <span>يتم حفظ المشاريع والطلبات في قاعدة بيانات <code>SQLite</code> سريعة مع ضغط الصور بصيغة <code>WebP</code> ورفع الفيديوهات بنظام الأجزاء (2MB Chunks) لتخطي أي قيود استضافة.</span>
+              </div>
+              <div class="settings-actions" style="margin-top:16px;">
+                <button type="button" class="btn btn-outline" id="export-datajs-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>تنزيل نسخة احتياطية شاملة (JSON)</span>
+                </button>
+                <button type="button" class="btn btn-danger-soft" id="logout-btn">تسجيل الخروج</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Unsaved Changes Bar -->
+  <div class="unsaved-bar hidden" id="unsaved-bar">
+    <span>لديك تعديلات غير محفوظة</span>
+    <button type="button" class="btn btn-gold btn-sm" id="unsaved-save-btn">حفظ ونشر الآن</button>
+  </div>
+
+  <!-- Sleek Floating Toast Notification -->
+  <div class="studio-toast hidden" id="save-toast" role="status"></div>
+
+</body>
+</html>

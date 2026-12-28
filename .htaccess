@@ -1,0 +1,15 @@
+# Hostinger Business Web Hosting Configuration (Apache / LiteSpeed)
+RewriteEngine On
+
+# Protect SQLite database & chunk temp files from direct browser access
+RewriteRule ^storage/ - [F,L]
+
+# Pass Authorization header to PHP
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Route /api/* calls directly to api.php
+RewriteRule ^(api/.*)$ api.php?route=/$1 [QSA,L]
+
+# Route /admin cleanly to admin.html
+RewriteRule ^admin/?$ admin.html [L]
