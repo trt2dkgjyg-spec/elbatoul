@@ -3,28 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>استوديو الإدارة — البتول لأعمال الألوميتال</title>
+  <title>لوحة إدارة البتول لأعمال الألوميتال</title>
   <link rel="icon" type="image/png" href="assets/logo-blue.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
-  <script defer src="data.js"></script>
-  <script defer src="admin.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css?v=17" />
+  <script defer src="data.js?v=17"></script>
+  <script defer src="admin.js?v=17"></script>
 </head>
-<body data-edit-lang="ar">
+<body>
 
-  <!-- ================= LUXURY STUDIO LOGIN GATE ================= -->
+  <!-- ================= LOGIN GATE ================= -->
   <div class="auth-gate hidden" id="login-screen">
     <div class="auth-card">
       <div class="auth-crest">
         <img src="assets/logo-blue.png" alt="البتول لأعمال الألوميتال" />
       </div>
-      <span class="auth-eyebrow">EL-BATOUL ENTERPRISE CMS • V5</span>
-      <h1>استوديو إدارة البتول</h1>
-      <p>نظام إدارة عالي السرعة مصمم لاستيعاب +500 مشروع منفذ وطلبات العملاء</p>
+      <span class="auth-eyebrow">EL-BATOUL ADMIN</span>
+      <h1>لوحة إدارة البتول</h1>
+      <p>سجّل الدخول لإدارة الموقع والمشاريع والأقسام ورسائل العملاء</p>
 
       <form id="login-form" class="auth-form">
+        <div class="f-field" style="margin-bottom:12px;">
+          <label for="admin-user">اسم المستخدم</label>
+          <input type="text" id="admin-user" dir="ltr" value="admin" placeholder="admin" required autocomplete="username" />
+        </div>
+
         <div class="f-field">
           <label for="admin-pw">كلمة المرور</label>
           <div class="pw-wrap">
@@ -33,13 +38,13 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <small class="pw-hint">كلمة المرور الافتراضية: <code>elbatoul2026</code></small>
+          <small class="pw-hint">الافتراضي: <code>admin</code> / <code>elbatoul2026</code></small>
         </div>
 
         <div class="auth-error hidden" id="login-err"></div>
 
         <button type="submit" class="btn btn-gold btn-block">
-          <span>الدخول إلى استوديو الإدارة</span>
+          <span>الدخول إلى لوحة الإدارة</span>
           <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </form>
@@ -48,515 +53,693 @@
     </div>
   </div>
 
-  <!-- ================= MAIN CMS STUDIO SHELL ================= -->
+  <!-- ================= MAIN SHELL ================= -->
   <div class="cms-layout" id="admin-shell">
 
-    <!-- Deep-Navy Architectural Sidebar -->
-    <aside class="cms-sidebar">
+    <!-- Soft Mobile Overlay Backdrop -->
+    <div class="sb-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Floating Rounded Frosted-Glass Sidebar (Exact 7 Options) -->
+    <aside class="cms-sidebar" id="cms-sidebar">
       <div class="sb-top">
-        <a href="index.html" target="_blank" class="sb-brand" title="فتح الموقع الرئيسي">
-          <img src="assets/logo-blue.png" alt="البتول" class="sb-logo" />
+        <a href="index.html" target="_blank" rel="noopener" class="sb-brand" title="فتح الموقع الرئيسي">
+          <span class="sb-logo-box">
+            <img src="assets/logo-blue.png" alt="البتول" class="sb-logo" />
+          </span>
           <div class="sb-brand-txt">
-            <strong>البتول — الإدارة</strong>
-            <span id="server-mode-badge">متصل بقاعدة البيانات</span>
+            <strong>البتول للألوميتال</strong>
+            <span id="server-mode-badge">متصل بالسيرفر</span>
           </div>
         </a>
-
-        <a href="index.html" target="_blank" class="sb-mobile-view" title="معاينة الموقع">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
-        </a>
+        <button type="button" class="sb-hide-btn" id="sidebar-close-btn" title="إخفاء القائمة الجانبية" aria-label="إخفاء القائمة الجانبية">
+          <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
       </div>
 
-      <nav class="sb-nav" id="sidebar-nav" aria-label="أقسام الإدارة">
-        <button type="button" class="sb-link is-active" data-tab="projects">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
-          <span>المشاريع المنفذة</span>
+      <nav class="sb-nav" id="sidebar-nav" aria-label="قائمة الإدارة">
+        <span class="sb-group-lbl">إدارة المحتوى والعرض</span>
+
+        <button type="button" class="sb-link is-active" data-tab="home">
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9.5 9-7 9 7V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.5Z"/><path d="M9 22V12h6v10"/></svg></span>
+          <span class="sb-txt">
+            <b>Home</b>
+            <small>الواجهة والأرقام والشريط</small>
+          </span>
+        </button>
+
+        <button type="button" class="sb-link" data-tab="projects">
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg></span>
+          <span class="sb-txt">
+            <b>المشاريع المنفذة</b>
+            <small>معرض المشاريع والتصنيفات</small>
+          </span>
           <em class="sb-count" id="count-projects">0</em>
         </button>
 
-        <button type="button" class="sb-link" data-tab="leads">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>طلبات العملاء</span>
-          <em class="sb-count is-alert hidden" id="count-leads">0</em>
-        </button>
-
-        <button type="button" class="sb-link" data-tab="about">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
-          <span>عن الشركة والعدادات</span>
-        </button>
-
         <button type="button" class="sb-link" data-tab="divisions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
-          <span>الأقسام وألبوم الشغل</span>
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg></span>
+          <span class="sb-txt">
+            <b>الأقسام</b>
+            <small>الأقسام الـ 12 وصور الشغل</small>
+          </span>
           <em class="sb-count" id="count-divisions">12</em>
         </button>
 
-        <button type="button" class="sb-link" data-tab="services">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3.5"/></svg>
-          <span>الخدمات الهندسية</span>
-          <em class="sb-count" id="count-services">0</em>
+        <span class="sb-group-lbl">التواصل والعملاء</span>
+
+        <button type="button" class="sb-link" data-tab="social">
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg></span>
+          <span class="sb-txt">
+            <b>السوشيال ميديا</b>
+            <small>الأرقام والروابط والخريطة</small>
+          </span>
         </button>
 
-        <button type="button" class="sb-link" data-tab="contact">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>الأرقام واللينكات والمعرض</span>
+        <button type="button" class="sb-link" data-tab="inbox">
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+          <span class="sb-txt">
+            <b>Inbox</b>
+            <small>رسائل وطلبات الزوار</small>
+          </span>
+          <em class="sb-count" id="count-leads">0</em>
         </button>
 
-        <button type="button" class="sb-link" data-tab="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>الأمان والنسخ الاحتياطي</span>
+        <span class="sb-group-lbl" id="sb-admin-group-lbl">النظام والإدارة</span>
+
+        <button type="button" class="sb-link" data-tab="admin-only" id="sb-admin-only-btn">
+          <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="sb-txt">
+            <b>الأدمن فقط</b>
+            <small>الحساب والنسخ الاحتياطي</small>
+          </span>
         </button>
-      </nav>
 
-      <div class="sb-capacity-box">
-        <div class="sbc-row">
-          <span>سعة المشاريع (SQLite)</span>
-          <strong id="sb-cap-label">0 / 500+</strong>
-        </div>
-        <div class="sbc-track"><div class="sbc-fill" id="sb-cap-fill" style="width:2%"></div></div>
-        <small>ضغط WebP تلقائي + رفع مجزأ Hostinger</small>
-      </div>
-
-      <div class="sb-bottom">
-        <a href="index.html" target="_blank" class="sb-ext-btn">
-          <span>معاينة الموقع الحي</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
-        </a>
-      </div>
-    </aside>
-
-    <!-- Main Studio Workspace -->
-    <div class="cms-workspace">
-
-      <!-- Clean Sticky Header -->
-      <header class="cms-header">
-        <div class="cms-header-titles">
-          <h1 id="topbar-title">إدارة المشاريع المنفذة (سعة +500 مشروع)</h1>
-          <p id="topbar-sub">أضف مشاريعك بسهولة: حتى 4 صور مضغوطة تلقائياً + فيديو واحد بحد أقصى 50 ثانية</p>
-        </div>
-
-        <div class="cms-header-tools">
-          <!-- Language Filter Switcher: Default Arabic-only for fast 500-project entry! -->
-          <div class="lang-filter" id="editor-lang-filter" role="group" aria-label="لغة التحرير">
-            <button type="button" class="lf-btn is-active" data-elang="ar" title="إدخال سريع بالعربي (الإنجليزي اختياري)">عربي سريع</button>
-            <button type="button" class="lf-btn" data-elang="both">عربي + EN</button>
-            <button type="button" class="lf-btn" data-elang="en">EN فقط</button>
+        <!-- Bottom Live Showroom Pulse & Active User Card -->
+        <div class="sb-bottom-stack">
+          <div class="sb-pulse-card">
+            <div class="sb-pulse-head">
+              <span>حالة الموقع المباشر</span>
+              <a href="index.html" target="_blank" rel="noopener" title="فتح الموقع الرئيسي">معاينة ↗</a>
+            </div>
+            <div class="sb-pulse-stats">
+              <div class="sb-pstat">
+                <strong id="sb-live-projects">0</strong>
+                <small>مشروع</small>
+              </div>
+              <div class="sb-pstat">
+                <strong id="sb-live-works">0</strong>
+                <small>صورة شغل</small>
+              </div>
+              <div class="sb-pstat">
+                <strong id="sb-live-slides">0/6</strong>
+                <small>سلايد</small>
+              </div>
+            </div>
           </div>
 
-          <button type="button" class="btn btn-gold" id="global-save-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
-            <span>حفظ ونشر التعديلات</span>
+          <div class="sb-user-card">
+            <span class="sb-avatar" id="sb-user-avatar">أ</span>
+            <div class="sb-user-meta">
+              <strong id="sb-user-name">الأدمن الرئيسي</strong>
+              <small id="sb-user-role">أدمن رئيسي • صلاحية كاملة</small>
+            </div>
+          </div>
+
+          <button type="button" class="sb-link sb-logout-link" id="sidebar-logout-btn">
+            <span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+            <span class="sb-txt">
+              <b>تسجيل الخروج</b>
+              <small>إنهاء الجلسة الحالية</small>
+            </span>
           </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="cms-workspace">
+      <header class="cms-header">
+        <div class="cms-header-inner">
+          <div class="cms-header-start">
+            <button type="button" class="sb-toggle-btn" id="sidebar-toggle-btn" title="إظهار / إخفاء القائمة الجانبية" aria-label="إظهار أو إخفاء القائمة الجانبية" aria-expanded="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+              <span class="sb-toggle-lbl">القائمة</span>
+            </button>
+            <div class="cms-header-titles">
+              <h1 id="topbar-title">Home</h1>
+              <p id="topbar-sub">إدارة الواجهة الرئيسية والأرقام والصور المتحركة والشريط</p>
+            </div>
+          </div>
+          <div class="cms-header-tools">
+            <span class="save-status-pill" id="save-status-pill">كل التعديلات محفوظة</span>
+            <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <span>معاينة الموقع</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+            </a>
+          </div>
         </div>
       </header>
 
-      <!-- Offline Static Warning (hidden when running server.js or api.php on Hostinger) -->
       <div class="offline-banner hidden" id="static-alert">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-        <span>أنت تتصفح بدون السيرفر — لرفع الصور والفيديوهات وإدارة 500 مشروع شغّل ملف <code>start-server.bat</code> محلياً أو ارفع الموقع على Hostinger.</span>
-      </div>
-
-      <!-- Live KPI Summary Strip -->
-      <div class="kpi-strip" id="kpi-strip">
-        <div class="kpi-card is-highlight">
-          <span class="kpi-lbl">المشاريع المنفذة بالموقع</span>
-          <strong class="kpi-val gold" id="kpi-executed">+0</strong>
-          <small class="kpi-sub" id="kpi-executed-detail">يتحدث تلقائياً في الموقع</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-lbl">عملاء يثقون بنا</span>
-          <strong class="kpi-val" id="kpi-clients">+0</strong>
-          <small class="kpi-sub">يظهر في واجهة الموقع</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-lbl">الأقسام المعمارية</span>
-          <strong class="kpi-val" id="kpi-divisions">12</strong>
-          <small class="kpi-sub" id="kpi-works-total">ألبوم الأعمال</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-lbl">طلبات معاينة جديدة</span>
-          <strong class="kpi-val" id="kpi-leads">0</strong>
-          <small class="kpi-sub" id="kpi-founded-sub">تأسست 2015</small>
-        </div>
+        <span>أنت تتصفح بدون السيرفر — لرفع الصور والفيديوهات وحفظ التعديلات شغّل ملف <code>start-server.bat</code>.</span>
       </div>
 
       <main class="cms-body" id="cms-body">
 
-        <!-- ================= PANE 1: SCALABLE 500+ EXECUTED PROJECTS (4 PHOTOS + 1 VIDEO <= 50s) ================= -->
-        <section class="cms-pane" id="pane-projects">
-          <div class="split-studio">
-            <!-- Paginated Searchable Selector Rail -->
-            <div class="selector-rail">
-              <div class="rail-header">
-                <div>
-                  <h3>سجل المشاريع (<span id="rail-proj-total">0</span>)</h3>
-                  <small>بحث وتصفح فوري بدون بطء</small>
+        <!-- ================= PANE 1: HOME (4 CALM SUB-TABS) ================= -->
+        <section class="cms-pane" id="pane-home">
+          <div class="subtabs-bar" id="home-subtabs" role="tablist">
+            <button type="button" class="subtab-btn is-active" data-hsub="stats">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <span>الإحصائيات والتأسيس</span>
+            </button>
+            <button type="button" class="subtab-btn" data-hsub="hero">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+              <span>الواجهة والصور المتحركة</span>
+            </button>
+            <button type="button" class="subtab-btn" data-hsub="marquee">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></svg>
+              <span>الشريط المتحرك</span>
+            </button>
+            <button type="button" class="subtab-btn" data-hsub="about">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              <span>تعريف الشركة والخدمات</span>
+            </button>
+          </div>
+
+          <!-- Sub-Tab 1: Stats & Founding Year -->
+          <div class="home-subpane" id="hsub-stats">
+            <div class="home-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-lbl">المشاريع المنفذة</span>
+                  <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m9 12 2 2 4-4"/></svg></span>
                 </div>
-                <button type="button" class="btn btn-gold btn-sm" id="add-project-btn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-                  <span>مشروع جديد</span>
-                </button>
+                <strong class="kpi-val" id="kpi-executed" dir="ltr">0</strong>
+                <small class="kpi-sub" id="kpi-executed-detail">عدد المشاريع المنفذة باللوحة</small>
               </div>
-
-              <!-- Search & Category Filter for 500+ Projects -->
-              <div class="rail-filters">
-                <div class="rail-search-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                  <input type="search" id="proj-admin-search" placeholder="ابحث باسم المشروع أو المنطقة..." />
+              <div class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-lbl">عملاء يثقون بنا</span>
+                  <span class="kpi-ico is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                 </div>
-                <select id="proj-admin-cat" aria-label="فلتر التصنيف">
-                  <option value="all">كل التصنيفات</option>
-                </select>
+                <strong class="kpi-val" id="kpi-clients" dir="ltr">+0</strong>
+                <small class="kpi-sub">يظهر بأول الصفحة</small>
               </div>
-
-              <div class="rail-list" id="projects-list"></div>
-
-              <!-- Pagination Footer -->
-              <div class="rail-pagination" id="proj-pagination">
-                <button type="button" class="pg-btn" id="proj-prev-page" disabled>السابق</button>
-                <span class="pg-info" id="proj-page-info">صفحة 1 من 1</span>
-                <button type="button" class="pg-btn" id="proj-next-page" disabled>التالي</button>
+              <div class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-lbl">الأقسام المعروضة</span>
+                  <span class="kpi-ico is-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg></span>
+                </div>
+                <strong class="kpi-val" id="kpi-divisions">12</strong>
+                <small class="kpi-sub" id="kpi-works-total">ألبوم الأعمال</small>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-lbl">رسائل Inbox جديدة</span>
+                  <span class="kpi-ico is-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+                </div>
+                <strong class="kpi-val" id="kpi-leads">0</strong>
+                <small class="kpi-sub" id="kpi-founded-sub">تأسست 2015</small>
               </div>
             </div>
 
-            <!-- Active Project Studio Editor -->
-            <div class="editor-stage" id="project-editor"></div>
-          </div>
-        </section>
-
-        <!-- ================= PANE 2: CUSTOMER LEADS & SURVEY REQUESTS INBOX ================= -->
-        <section class="cms-pane hidden" id="pane-leads">
-          <div class="studio-card">
-            <div class="card-head">
-              <div>
-                <h2>صندوق طلبات المعاينة والمقايسات من العملاء</h2>
-                <p>كل عميل يملأ نموذج (اطلب معاينة أو عرض سعر) في الموقع يُسجّل طلبه هنا تلقائياً</p>
-              </div>
-              <div class="leads-toolbar">
-                <div class="lang-filter" id="leads-filter-bar">
-                  <button type="button" class="lf-btn is-active" data-lfilter="all">الكل</button>
-                  <button type="button" class="lf-btn" data-lfilter="new">جديد فقط</button>
-                  <button type="button" class="lf-btn" data-lfilter="contacted">تم التواصل</button>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" id="refresh-leads-btn">تحديث القائمة</button>
-              </div>
-            </div>
-
-            <div class="leads-grid" id="leads-list-container"></div>
-          </div>
-        </section>
-
-        <!-- ================= PANE 3: ABOUT COMPANY & AUTO STATS ================= -->
-        <section class="cms-pane hidden" id="pane-about">
-          <div class="studio-grid-2">
-            <!-- Card A: Founding & Live Counters -->
             <div class="studio-card">
               <div class="card-head">
                 <div>
-                  <h2>تاريخ النشأة والعدادات التلقائية</h2>
-                  <p>أي تعديل هنا أو إضافة مشروع منفذ جديد يُحدّث أرقام الموقع الرئيسي تلقائياً</p>
+                  <h2>الأرقام المعروضة في أول الصفحة وسنة التأسيس</h2>
+                  <p>عدّل أي رقم ثم اضغط حفظ ليظهر فوراً في الموقع الرئيسي</p>
                 </div>
               </div>
-
-              <div class="fields-row-3">
-                <div class="f-field">
-                  <label for="ab-foundedYear">سنة نشأة الشركة</label>
-                  <input type="text" id="ab-foundedYear" dir="ltr" placeholder="2015" />
-                </div>
-                <div class="f-field" data-lang-box="ar">
-                  <label for="ab-foundedBadgeAr">عنوان شارة التأسيس (عربي)</label>
-                  <input type="text" id="ab-foundedBadgeAr" placeholder="تأسست الشركة عام" />
-                </div>
-                <div class="f-field" data-lang-box="en">
-                  <label for="ab-foundedBadgeEn">Badge Label (EN - اختياري)</label>
-                  <input type="text" id="ab-foundedBadgeEn" dir="ltr" placeholder="ESTABLISHED IN" />
-                </div>
-              </div>
-
-              <div class="divider-line"></div>
 
               <div class="fields-row-2">
                 <div class="f-field">
-                  <label for="b-clients">عدد العملاء الذين يثقون بنا</label>
-                  <input type="number" min="0" id="b-clients" dir="ltr" placeholder="300" />
-                  <small class="f-hint">مثال: اكتب <code>300</code> ليظهر <strong>+300 عميل يثق بنا</strong> فوراً في الموقع</small>
+                  <label for="ab-foundedYear">سنة التأسيس</label>
+                  <input type="text" id="ab-foundedYear" dir="ltr" placeholder="2015" />
                 </div>
                 <div class="f-field">
-                  <label for="b-prev-offset">رصيد المشاريع المنفذة قبل إطلاق الموقع</label>
-                  <input type="number" min="0" id="b-prev-offset" dir="ltr" placeholder="0" />
-                  <small class="f-hint">يُجمع تلقائياً مع المشاريع المضافة باللوحة؛ اجعله <code>0</code> لعد مشاريع اللوحة فقط</small>
+                  <label for="b-clients">عدد العملاء الذين يثقون بنا</label>
+                  <input type="number" min="0" id="b-clients" dir="ltr" placeholder="573" />
                 </div>
               </div>
 
-              <div class="auto-calc-banner">
+              <div class="auto-calc-pill">
                 <div>
-                  <span>إجمالي المشاريع المنفذة المعروض حالياً للزوار</span>
-                  <small>يزيد تلقائياً (+1) مع كل مشروع منفذ تحفظه في اللوحة</small>
+                  <span>عدد المشاريع المنفذة المعروض في الموقع</span>
+                  <small>يعرض العدد الفعلي للمشاريع المنفذة بدون أي زيادة (مثلاً 10 مشاريع = 10)</small>
                 </div>
-                <strong id="b-auto-projects-preview">+0</strong>
+                <strong id="b-auto-projects-preview" dir="ltr">0</strong>
+              </div>
+
+              <div class="card-footer-save">
+                <small>يتم التحديث مباشرة في الصفحة الرئيسية</small>
+                <button type="button" class="btn btn-gold js-save-meta">حفظ الإحصائيات وسنة التأسيس</button>
               </div>
             </div>
+          </div>
 
-            <!-- Card B: About Photo Upload -->
+          <!-- Sub-Tab 2: Hero Headlines & Moving Photos -->
+          <div class="home-subpane hidden" id="hsub-hero">
             <div class="studio-card">
               <div class="card-head">
                 <div>
-                  <h2>صورة قسم تعريف الشركة</h2>
-                  <p>تُضغط تلقائياً بصيغة WebP عالية الجودة لسرعة فتح الموقع على الموبايل</p>
+                  <h2>الصور المتحركة في أول الصفحة (<span id="hero-slides-count-lbl">0 / 6</span>)</h2>
+                  <p>حد أقصى 6 صور — اسحب الصور وأفلتها هنا أو اضغط لإضافتها (تُحفظ تلقائياً)</p>
                 </div>
               </div>
 
-              <div class="hero-photo-dropzone" id="about-dropzone">
-                <img id="ab-image-preview" src="" alt="" />
-                <div class="dz-overlay">
-                  <label class="dz-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>رفع صورة من جهازك</span>
-                    <input type="file" accept="image/*" id="upload-about-img" />
-                  </label>
+              <label class="bulk-upload-banner" id="hero-dropzone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <strong id="hero-dropzone-title">اسحب الصور وأفلتها هنا أو اضغط لإضافة صور متحركة (حتى 6 صور)</strong>
+                <small id="hero-dropzone-sub">يتم ضغط الصور تلقائياً بجودة عالية لتفتح بسرعة على الموبايل</small>
+                <input type="file" accept="image/*" multiple id="upload-hero-slides" />
+              </label>
+
+              <div class="hero-slides-grid" id="hero-slides-grid"></div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>العناوين والكلام الرئيسي في الواجهة</h2>
+                  <p>النص الذي يظهر فوق الصور المتحركة فور فتح الموقع</p>
                 </div>
               </div>
 
-              <details class="url-collapse">
-                <summary>أو استخدام رابط صورة مباشر</summary>
-                <div class="f-field" style="margin-top:10px;">
-                  <input type="text" id="ab-image" dir="ltr" placeholder="https://... أو assets/uploads/..." />
+              <div class="fields-row-2">
+                <div class="f-field"><label for="b-nameAr">اسم الشركة</label><input type="text" id="b-nameAr" placeholder="البتول لأعمال الألوميتال" /></div>
+                <div class="f-field"><label for="b-sloganAr">الشعار التعريفي القصير</label><input type="text" id="b-sloganAr" /></div>
+              </div>
+
+              <div class="fields-row-3" style="margin-top:14px;">
+                <div class="f-field"><label for="h-titleLine1-ar">السطر الأول من العنوان</label><input type="text" id="h-titleLine1-ar" /></div>
+                <div class="f-field"><label for="h-titleAccent-ar">العبارة الذهبية المميزة</label><input type="text" id="h-titleAccent-ar" /></div>
+                <div class="f-field"><label for="h-titleLine2-ar">السطر الأخير</label><input type="text" id="h-titleLine2-ar" /></div>
+              </div>
+
+              <div class="f-field" style="margin-top:14px;">
+                <label for="h-subtitle-ar">الوصف التعريفي أسفل العنوان</label>
+                <textarea id="h-subtitle-ar" rows="3"></textarea>
+              </div>
+
+              <details class="opt-drawer">
+                <summary>الترجمة الإنجليزية للعناوين (اختياري)</summary>
+                <div class="fields-row-2" style="margin-bottom:12px;">
+                  <div class="f-field"><label for="b-nameEn">Company Name (EN)</label><input type="text" id="b-nameEn" dir="ltr" /></div>
+                  <div class="f-field"><label for="b-sloganEn">Tagline (EN)</label><input type="text" id="b-sloganEn" dir="ltr" /></div>
+                </div>
+                <div class="fields-row-3" style="margin-bottom:12px;">
+                  <div class="f-field"><label for="h-titleLine1-en">Line 1 (EN)</label><input type="text" id="h-titleLine1-en" dir="ltr" /></div>
+                  <div class="f-field"><label for="h-titleAccent-en">Gold Phrase (EN)</label><input type="text" id="h-titleAccent-en" dir="ltr" /></div>
+                  <div class="f-field"><label for="h-titleLine2-en">Line 2 (EN)</label><input type="text" id="h-titleLine2-en" dir="ltr" /></div>
+                </div>
+                <div class="f-field"><label for="h-subtitle-en">Subtitle (EN)</label><textarea id="h-subtitle-en" dir="ltr" rows="2"></textarea></div>
+              </details>
+
+              <div class="card-footer-save">
+                <small>اضغط لحفظ النصوص الجديدة في الواجهة الرئيسية</small>
+                <button type="button" class="btn btn-gold js-save-meta">حفظ عناوين الواجهة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 3: Moving Marquee Ribbon -->
+          <div class="home-subpane hidden" id="hsub-marquee">
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>الشريط المتحرك (شركاء النجاح / الشركات / المشاريع)</h2>
+                  <p>اكتب الاسم واضغط Enter أو «+ إضافة» — يُحفظ فوراً ويظهر متحركاً في الموقع</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="reset-marquee-divs-btn">استعادة أسماء الأقسام</button>
+              </div>
+
+              <div class="inline-add-bar">
+                <input type="text" id="mq-text-ar" placeholder="الاسم بالعربي (مثال: إعمار مصر، كمبوند ميفيدا)..." />
+                <input type="text" id="mq-text-en" dir="ltr" placeholder="English translation (optional)..." />
+                <button type="button" class="btn btn-gold" id="add-marquee-btn">+ إضافة للشريط</button>
+              </div>
+
+              <div class="marquee-chips-wrap" id="marquee-items-list"></div>
+
+              <div class="card-footer-save">
+                <small>عند تعديل أي اسم داخل الكبسولة اضغط حفظ</small>
+                <button type="button" class="btn btn-navy btn-sm js-save-meta">حفظ تعديلات الشريط</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 4: About Company Photo, Bio & Services -->
+          <div class="home-subpane hidden" id="hsub-about">
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>تعريف الشركة ونشأتها وصورتها</h2>
+                  <p>تغيير الصورة يحفظ تلقائياً فور رفعها من جهازك</p>
+                </div>
+              </div>
+
+              <div class="studio-grid-2" style="margin-bottom:0;">
+                <div>
+                  <div class="cover-dropzone">
+                    <img id="ab-image-preview" src="" alt="" />
+                    <div class="dz-overlay">
+                      <label class="dz-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>تغيير صورة الشركة</span>
+                        <input type="file" accept="image/*" id="upload-about-img" />
+                      </label>
+                    </div>
+                  </div>
+                  <details class="opt-drawer">
+                    <summary>أو استخدام رابط صورة مباشر</summary>
+                    <div class="f-field"><input type="text" id="ab-image" dir="ltr" placeholder="https://..." /></div>
+                  </details>
+                </div>
+
+                <div>
+                  <div class="f-field" style="margin-bottom:12px;"><label for="ab-titleAr">العنوان الرئيسي</label><input type="text" id="ab-titleAr" /></div>
+                  <div class="f-field" style="margin-bottom:12px;"><label for="ab-bioAr">نبذة تعريف الشركة ونشأتها</label><textarea id="ab-bioAr" rows="4"></textarea></div>
+                  <div class="f-field" style="margin-bottom:12px;"><label for="ab-visionTitleAr">عنوان الرؤية</label><input type="text" id="ab-visionTitleAr" /></div>
+                  <div class="f-field"><label for="ab-visionAr">نص الرؤية</label><textarea id="ab-visionAr" rows="2"></textarea></div>
+                </div>
+              </div>
+
+              <details class="opt-drawer">
+                <summary>الترجمة الإنجليزية لتعريف الشركة (اختياري)</summary>
+                <div class="fields-row-2">
+                  <div class="f-field"><label for="ab-titleEn">Heading (EN)</label><input type="text" id="ab-titleEn" dir="ltr" /></div>
+                  <div class="f-field"><label for="ab-visionTitleEn">Vision Title (EN)</label><input type="text" id="ab-visionTitleEn" dir="ltr" /></div>
+                  <div class="f-field"><label for="ab-bioEn">Bio (EN)</label><textarea id="ab-bioEn" dir="ltr" rows="3"></textarea></div>
+                  <div class="f-field"><label for="ab-visionEn">Vision (EN)</label><textarea id="ab-visionEn" dir="ltr" rows="3"></textarea></div>
                 </div>
               </details>
-            </div>
-          </div>
 
-          <!-- Card C: Company Narrative & Vision -->
-          <div class="studio-card">
-            <div class="card-head">
-              <div>
-                <h2>التعريف بالشركة وقصة التأسيس والرؤية</h2>
-                <p>افصل بين الفقرات بسطر جديد (Enter) ليتم تنسيقها بوضوح في الصفحة</p>
+              <div class="card-footer-save">
+                <small>يظهر هذا القسم تحت تعريف الشركة في الصفحة الرئيسية</small>
+                <button type="button" class="btn btn-gold js-save-meta">حفظ تعريف الشركة</button>
               </div>
             </div>
 
-            <div class="fields-row-2">
-              <div class="f-field" data-lang-box="ar">
-                <label for="ab-titleAr">العنوان الرئيسي للقسم (عربي)</label>
-                <input type="text" id="ab-titleAr" placeholder="تعريف بشركة البتول ومسيرة التأسيس" />
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="ab-titleEn">Section Heading (EN - اختياري)</label>
-                <input type="text" id="ab-titleEn" dir="ltr" placeholder="About El-Batoul & Our Founding Story" />
-              </div>
-
-              <div class="f-field" data-lang-box="ar">
-                <label for="ab-bioAr">نص تعريف الشركة ونشأتها (عربي)</label>
-                <textarea id="ab-bioAr" rows="5" placeholder="اكتب نبذة عن الشركة ومتى نشأت وتخصصاتها..."></textarea>
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="ab-bioEn">Company Story & Profile (EN - اختياري)</label>
-                <textarea id="ab-bioEn" dir="ltr" rows="5" placeholder="Write company history and specialties..."></textarea>
-              </div>
-            </div>
-
-            <div class="divider-line"></div>
-
-            <div class="fields-row-2">
-              <div class="f-field" data-lang-box="ar">
-                <label for="ab-visionTitleAr">عنوان فقرة الرؤية (عربي)</label>
-                <input type="text" id="ab-visionTitleAr" />
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="ab-visionTitleEn">Vision Title (EN - اختياري)</label>
-                <input type="text" id="ab-visionTitleEn" dir="ltr" />
-              </div>
-              <div class="f-field" data-lang-box="ar">
-                <label for="ab-visionAr">نص الرؤية والمعايير الهندسية (عربي)</label>
-                <textarea id="ab-visionAr" rows="2"></textarea>
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="ab-visionEn">Vision Statement (EN - اختياري)</label>
-                <textarea id="ab-visionEn" dir="ltr" rows="2"></textarea>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= PANE 4: 12 DIVISIONS & WORKS ALBUM ================= -->
-        <section class="cms-pane hidden" id="pane-divisions">
-          <div class="split-studio">
-            <div class="selector-rail">
-              <div class="rail-header">
+            <div class="studio-card">
+              <div class="card-head">
                 <div>
-                  <h3>الأقسام (<span id="div-total-lbl">12</span>)</h3>
-                  <small>اختر قسماً لإدارة صور الشغل بداخله</small>
+                  <h2>الخدمات الهندسية (<span id="count-services">0</span>)</h2>
+                  <p>اضغط على أي خدمة لتعديلها أو أضف خدمة جديدة</p>
                 </div>
-                <button type="button" class="btn btn-navy btn-sm" id="add-division-btn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-                  <span>قسم جديد</span>
-                </button>
+                <button type="button" class="btn btn-navy btn-sm" id="add-service-btn">+ إضافة خدمة</button>
               </div>
-              <div class="rail-list" id="divisions-list"></div>
+              <div class="services-acc-list" id="services-editor-list"></div>
+              <div class="card-footer-save">
+                <small>اضغط حفظ بعد تعديل نصوص الخدمات</small>
+                <button type="button" class="btn btn-gold js-save-meta">حفظ الخدمات</button>
+              </div>
             </div>
-
-            <div class="editor-stage" id="division-editor"></div>
           </div>
         </section>
 
-        <!-- ================= PANE 5: ENGINEERING SERVICES ================= -->
-        <section class="cms-pane hidden" id="pane-services">
-          <div class="studio-card">
-            <div class="card-head">
-              <div>
-                <h2>منظومة الخدمات الهندسية</h2>
-                <p>اضغط على أي خدمة لتوسيعها وتعديل محتواها ثم اضغط حفظ ونشر التعديلات</p>
+        <!-- ================= PANE 2: EXECUTED PROJECTS ================= -->
+        <section class="cms-pane hidden" id="pane-projects">
+          <div id="projects-gallery-view">
+            <div class="gallery-toolbar">
+              <div class="gt-row">
+                <div class="gt-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="search" id="proj-admin-search" placeholder="ابحث باسم المشروع أو المنطقة..." />
+                </div>
+                <button type="button" class="btn btn-gold" id="add-project-btn">+ إضافة مشروع جديد</button>
               </div>
-              <button type="button" class="btn btn-navy btn-sm" id="add-service-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-                <span>إضافة خدمة</span>
+              <div class="gt-row">
+                <div class="cat-pills-row" id="proj-cat-pills"></div>
+                <span class="pg-info"><span id="rail-proj-total">0</span> مشروع</span>
+              </div>
+              <div class="cats-mgr-box hidden" id="proj-cats-manager"></div>
+            </div>
+
+            <div class="showcase-grid" id="projects-cards-grid"></div>
+
+            <div class="gallery-pagination" id="proj-pagination">
+              <button type="button" class="btn btn-outline btn-sm" id="proj-prev-page" disabled>السابق</button>
+              <span class="pg-info" id="proj-page-info">صفحة 1 من 1</span>
+              <button type="button" class="btn btn-outline btn-sm" id="proj-next-page" disabled>التالي</button>
+            </div>
+          </div>
+
+          <div id="project-editor-view" class="hidden">
+            <div class="editor-back-bar">
+              <button type="button" class="btn btn-outline btn-sm" id="back-to-projects-btn">
+                <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>رجوع للمشاريع</span>
               </button>
+              <span class="ebb-title" id="ebb-proj-title">تعديل المشروع</span>
+              <button type="button" class="btn btn-gold btn-sm" id="top-save-proj-btn">حفظ ونشر المشروع</button>
             </div>
-            <div class="services-acc-list" id="services-editor-list"></div>
+            <div id="project-editor"></div>
           </div>
         </section>
 
-        <!-- ================= PANE 6: CONTACT, SOCIALS & SHOWROOM ================= -->
-        <section class="cms-pane hidden" id="pane-contact">
+        <!-- ================= PANE 3: DIVISIONS ================= -->
+        <section class="cms-pane hidden" id="pane-divisions">
+          <div class="div-guide-banner">
+            <div class="dgb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+            </div>
+            <div>
+              <strong>الأقسام المعروضة في الصفحة الرئيسية (<span id="div-total-lbl">12</span> قسم)</strong>
+              <p>كل كارت هنا يمثل قسماً في الموقع (مثل: واجهات زجاجية، برجولات، مطابخ). اضغط على أي قسم لتغيير اسمه أو صورته الخارجية، أو لإضافة صور الشغل الخاصة به.</p>
+            </div>
+          </div>
+
+          <div id="divisions-gallery-view">
+            <div class="gallery-toolbar">
+              <div class="gt-row">
+                <div class="gt-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="search" id="div-admin-search" placeholder="ابحث باسم القسم..." />
+                </div>
+                <button type="button" class="btn btn-gold" id="add-division-btn">+ إضافة قسم جديد</button>
+              </div>
+            </div>
+
+            <div class="showcase-grid" id="divisions-cards-grid"></div>
+          </div>
+
+          <div id="division-editor-view" class="hidden">
+            <div class="editor-back-bar">
+              <button type="button" class="btn btn-outline btn-sm" id="back-to-divisions-btn">
+                <svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>رجوع لكل الأقسام</span>
+              </button>
+              <div class="ebb-right">
+                <select id="quick-div-select" class="gt-select" aria-label="تبديل القسم"></select>
+                <button type="button" class="btn btn-gold btn-sm" id="save-div-now-btn">حفظ تعديلات القسم</button>
+              </div>
+            </div>
+            <div class="div-quick-strip" id="div-quick-pills"></div>
+            <div id="division-editor"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 4: SOCIAL MEDIA & LOCATION ================= -->
+        <section class="cms-pane hidden" id="pane-social">
           <div class="studio-grid-2">
-            <!-- Numbers & Email -->
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>روابط السوشيال ميديا</h2>
+                  <p>تظهر مباشرة في كارت التواصل أسفل الموقع</p>
+                </div>
+              </div>
+              <div class="f-field" style="margin-bottom:12px;"><label for="c-facebook">فيسبوك (Facebook)</label><input type="url" id="c-facebook" dir="ltr" placeholder="https://www.facebook.com/..." /></div>
+              <div class="f-field" style="margin-bottom:12px;"><label for="c-instagram">إنستجرام (Instagram)</label><input type="url" id="c-instagram" dir="ltr" placeholder="https://www.instagram.com/..." /></div>
+              <div class="f-field"><label for="c-tiktok">تيك توك (TikTok)</label><input type="url" id="c-tiktok" dir="ltr" placeholder="https://www.tiktok.com/@..." /></div>
+            </div>
+
             <div class="studio-card">
               <div class="card-head">
                 <div>
                   <h2>الأرقام الرسمية والواتساب والبريد</h2>
-                  <p>تُعرض جميعها في الكارت الموحد الفخم في نهاية الموقع</p>
+                  <p>تُستخدم أيضاً لاستقبال رسائل الزوار</p>
                 </div>
               </div>
               <div class="fields-row-2">
-                <div class="f-field">
-                  <label for="c-mobile1">رقم الموبايل الأول</label>
-                  <input type="text" id="c-mobile1" dir="ltr" placeholder="+20 1109731916" />
-                </div>
-                <div class="f-field">
-                  <label for="c-mobile2">رقم الموبايل الثاني</label>
-                  <input type="text" id="c-mobile2" dir="ltr" placeholder="+20 1109732015" />
-                </div>
-                <div class="f-field">
-                  <label for="c-landline">الخط الأرضي</label>
-                  <input type="text" id="c-landline" dir="ltr" placeholder="02 27540000" />
-                </div>
-                <div class="f-field">
-                  <label for="c-whatsapp">رقم الواتساب (بكود الدولة مثل 201109731916)</label>
-                  <input type="text" id="c-whatsapp" dir="ltr" placeholder="201109731916" />
-                </div>
+                <div class="f-field"><label for="c-mobile1">موبايل 1</label><input type="text" id="c-mobile1" dir="ltr" /></div>
+                <div class="f-field"><label for="c-mobile2">موبايل 2</label><input type="text" id="c-mobile2" dir="ltr" /></div>
+                <div class="f-field"><label for="c-landline">الخط الأرضي</label><input type="text" id="c-landline" dir="ltr" /></div>
+                <div class="f-field"><label for="c-whatsapp">واتساب (بكود الدولة)</label><input type="text" id="c-whatsapp" dir="ltr" /></div>
               </div>
-              <div class="f-field" style="margin-top:14px;">
-                <label for="c-gmail">البريد الإلكتروني الرسمي (Gmail)</label>
-                <input type="email" id="c-gmail" dir="ltr" placeholder="elbatoulalumitalworks@gmail.com" />
-              </div>
-            </div>
-
-            <!-- Social Platforms -->
-            <div class="studio-card">
-              <div class="card-head">
-                <div>
-                  <h2>روابط منصات التواصل الاجتماعي</h2>
-                  <p>اترك أي منصة فارغة إذا أردت إخفاءها من الموقع</p>
-                </div>
-              </div>
-              <div class="f-field">
-                <label for="c-facebook">صفحة فيسبوك (Facebook)</label>
-                <input type="url" id="c-facebook" dir="ltr" placeholder="https://www.facebook.com/..." />
-              </div>
-              <div class="f-field" style="margin-top:12px;">
-                <label for="c-instagram">حساب إنستجرام (Instagram)</label>
-                <input type="url" id="c-instagram" dir="ltr" placeholder="https://www.instagram.com/..." />
-              </div>
-              <div class="f-field" style="margin-top:12px;">
-                <label for="c-tiktok">حساب تيك توك (TikTok)</label>
-                <input type="url" id="c-tiktok" dir="ltr" placeholder="https://www.tiktok.com/@..." />
-              </div>
+              <div class="f-field" style="margin-top:12px;"><label for="c-gmail">البريد الإلكتروني (Gmail)</label><input type="email" id="c-gmail" dir="ltr" /></div>
             </div>
           </div>
 
-          <!-- Showroom & Map -->
           <div class="studio-card">
             <div class="card-head">
               <div>
-                <h2>عنوان ومواعيد ولوكيشن المعرض</h2>
-                <p>يظهر مع خريطة جوجل التفاعلية الملونة في قسم تواصل معنا</p>
+                <h2>لوكيشن المعرض والخريطة</h2>
+                <p>ضع رابط اللوكيشن من Google Maps وستظهر الخريطة تلقائياً</p>
               </div>
             </div>
-
             <div class="fields-row-2">
-              <div class="f-field" data-lang-box="ar">
-                <label for="c-showroomTitleAr">عنوان المعرض (عربي)</label>
-                <input type="text" id="c-showroomTitleAr" />
+              <div class="f-field"><label for="c-showroomTitleAr">عنوان المعرض</label><input type="text" id="c-showroomTitleAr" /></div>
+              <div class="f-field"><label for="c-showroomHoursAr">مواعيد العمل</label><input type="text" id="c-showroomHoursAr" /></div>
+              <div class="f-field"><label for="c-showroomAddressAr">العنوان التفصيلي</label><input type="text" id="c-showroomAddressAr" /></div>
+              <div class="f-field"><label for="c-mapDirectUrl">رابط فتح اللوكيشن على Google Maps</label><input type="text" id="c-mapDirectUrl" dir="ltr" placeholder="https://maps.google.com/..." /></div>
+            </div>
+
+            <div class="admin-map-preview-wrap">
+              <iframe id="admin-map-iframe" title="معاينة لوكيشن المعرض" src="" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+
+            <details class="opt-drawer">
+              <summary>الترجمة الإنجليزية لبيانات المعرض (اختياري)</summary>
+              <div class="fields-row-3">
+                <div class="f-field"><label for="c-showroomTitleEn">Title (EN)</label><input type="text" id="c-showroomTitleEn" dir="ltr" /></div>
+                <div class="f-field"><label for="c-showroomAddressEn">Address (EN)</label><input type="text" id="c-showroomAddressEn" dir="ltr" /></div>
+                <div class="f-field"><label for="c-showroomHoursEn">Hours (EN)</label><input type="text" id="c-showroomHoursEn" dir="ltr" /></div>
               </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="c-showroomTitleEn">Showroom Title (EN - اختياري)</label>
-                <input type="text" id="c-showroomTitleEn" dir="ltr" />
-              </div>
-              <div class="f-field" data-lang-box="ar">
-                <label for="c-showroomAddressAr">العنوان التفصيلي (عربي)</label>
-                <input type="text" id="c-showroomAddressAr" />
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="c-showroomAddressEn">Detailed Address (EN - اختياري)</label>
-                <input type="text" id="c-showroomAddressEn" dir="ltr" />
-              </div>
-              <div class="f-field" data-lang-box="ar">
-                <label for="c-showroomHoursAr">مواعيد العمل (عربي)</label>
-                <input type="text" id="c-showroomHoursAr" />
-              </div>
-              <div class="f-field" data-lang-box="en">
-                <label for="c-showroomHoursEn">Working Hours (EN - اختياري)</label>
-                <input type="text" id="c-showroomHoursEn" dir="ltr" />
-              </div>
-              <div class="f-field">
-                <label for="c-mapDirectUrl">لينك فتح اللوكيشن على Google Maps</label>
-                <input type="text" id="c-mapDirectUrl" dir="ltr" placeholder="https://maps.app.goo.gl/..." />
-              </div>
-              <div class="f-field">
-                <label for="c-mapEmbedUrl">خريطة العرض (كود iframe أو الإحداثيات مثل 29.9700,31.3160)</label>
-                <input type="text" id="c-mapEmbedUrl" dir="ltr" placeholder="الصق كود Embed أو الإحداثيات" />
-              </div>
+            </details>
+
+            <div class="card-footer-save">
+              <small>يُحدّث كارت التواصل والخريطة في آخر الموقع فوراً</small>
+              <button type="button" class="btn btn-gold js-save-meta">حفظ السوشيال ميديا واللوكيشن</button>
             </div>
           </div>
         </section>
 
-        <!-- ================= PANE 7: SECURITY, BACKUP & HOSTINGER STATUS ================= -->
-        <section class="cms-pane hidden" id="pane-settings">
+        <!-- ================= PANE 5: INBOX ================= -->
+        <section class="cms-pane hidden" id="pane-inbox">
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>Inbox — رسائل وطلبات العملاء</h2>
+                <p>تصل هنا تلقائياً كل الرسائل المرسلة من الموقع عبر واتساب أو جيميل</p>
+              </div>
+              <div class="leads-toolbar">
+                <div class="gt-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="search" id="inbox-search" placeholder="بحث باسم العميل أو الرقم..." />
+                </div>
+                <div class="cat-pills-row" id="leads-filter-bar">
+                  <button type="button" class="cat-pill is-active" data-lfilter="all">الكل</button>
+                  <button type="button" class="cat-pill" data-lfilter="new">جديد</button>
+                  <button type="button" class="cat-pill" data-lfilter="contacted">تم التواصل</button>
+                  <button type="button" class="cat-pill" data-lfilter="inspection">جاري المعاينة</button>
+                  <button type="button" class="cat-pill" data-lfilter="contracted">تم التعاقد</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="export-leads-csv-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>تصدير Excel</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="refresh-leads-btn">تحديث</button>
+              </div>
+            </div>
+            <div class="leads-grid" id="leads-list-container"></div>
+          </div>
+        </section>
+
+        <!-- ================= PANE 6: ADMIN ONLY ================= -->
+        <section class="cms-pane hidden" id="pane-admin-only">
           <div class="studio-grid-2">
             <div class="studio-card">
               <div class="card-head">
                 <div>
-                  <h2>حماية لوحة التحكم</h2>
-                  <p>تغيير كلمة المرور الخاصة بدخول استوديو الإدارة</p>
+                  <h2>بيانات حسابي وكلمة المرور</h2>
+                  <p>تغيير الاسم أو اسم المستخدم أو كلمة المرور الخاصة بك</p>
                 </div>
               </div>
-              <div class="f-field">
-                <label for="new-admin-pw">كلمة المرور الجديدة</label>
-                <input type="password" id="new-admin-pw" placeholder="4 حروف أو أرقام على الأقل" />
+              <div class="fields-row-2" style="margin-bottom:12px;">
+                <div class="f-field"><label for="my-admin-display">الاسم المعروض</label><input type="text" id="my-admin-display" /></div>
+                <div class="f-field"><label for="my-admin-username">اسم المستخدم</label><input type="text" id="my-admin-username" dir="ltr" /></div>
               </div>
-              <div style="margin-top:16px;">
-                <button type="button" class="btn btn-navy" id="change-pw-btn">تحديث كلمة المرور</button>
+              <div class="f-field" style="margin-bottom:12px;"><label for="cur-admin-pw">كلمة المرور الحالية</label><input type="password" id="cur-admin-pw" autocomplete="current-password" /></div>
+              <div class="fields-row-2">
+                <div class="f-field"><label for="new-admin-pw">كلمة المرور الجديدة <em>(اختياري)</em></label><input type="password" id="new-admin-pw" autocomplete="new-password" /></div>
+                <div class="f-field"><label for="confirm-admin-pw">تأكيد الجديدة</label><input type="password" id="confirm-admin-pw" autocomplete="new-password" /></div>
+              </div>
+              <div class="card-footer-save">
+                <span></span>
+                <button type="button" class="btn btn-gold" id="save-my-admin-btn">تحديث بيانات حسابي</button>
               </div>
             </div>
 
             <div class="studio-card">
               <div class="card-head">
                 <div>
-                  <h2>النسخ الاحتياطي واستضافة Hostinger</h2>
-                  <p>قاعدة بيانات SQLite جاهزة للعمل مباشرة على Hostinger عبر <code>api.php</code></p>
+                  <h2>إضافة حساب أدمن أو محرر</h2>
+                  <p>أضف حساباً جديداً لفريق العمل بصلاحية محددة</p>
                 </div>
               </div>
-              <div class="hostinger-ready-box">
-                <strong>✓ جاهز لرفع +500 مشروع على Hostinger</strong>
-                <span>يتم حفظ المشاريع والطلبات في قاعدة بيانات <code>SQLite</code> سريعة مع ضغط الصور بصيغة <code>WebP</code> ورفع الفيديوهات بنظام الأجزاء (2MB Chunks) لتخطي أي قيود استضافة.</span>
+              <div class="fields-row-2">
+                <div class="f-field"><label for="add-adm-display">الاسم المعروض</label><input type="text" id="add-adm-display" placeholder="أحمد — المبيعات" /></div>
+                <div class="f-field"><label for="add-adm-user">اسم المستخدم (EN)</label><input type="text" id="add-adm-user" dir="ltr" placeholder="ahmed" /></div>
+                <div class="f-field"><label for="add-adm-pw">كلمة المرور</label><input type="password" id="add-adm-pw" autocomplete="new-password" /></div>
+                <div class="f-field">
+                  <label for="add-adm-role">الصلاحية</label>
+                  <select id="add-adm-role">
+                    <option value="editor">محرر</option>
+                    <option value="superadmin">أدمن رئيسي</option>
+                  </select>
+                </div>
               </div>
-              <div class="settings-actions" style="margin-top:16px;">
-                <button type="button" class="btn btn-outline" id="export-datajs-btn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>تنزيل نسخة احتياطية شاملة (JSON)</span>
+              <div class="card-footer-save">
+                <span></span>
+                <button type="button" class="btn btn-navy" id="create-admin-btn">+ إضافة الحساب</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <h2>الحسابات المسجلة</h2>
+                <p>لا يمكن حذف حسابك الحالي أو آخر أدمن رئيسي</p>
+              </div>
+            </div>
+            <div class="admins-list" id="admins-list-box"></div>
+          </div>
+
+          <div class="studio-grid-2">
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>مساحة الاستضافة والنسخة الاحتياطية</h2>
+                  <p>مراقبة استهلاك الملفات والصور والفيديوهات مع نسخة احتياطية فورية</p>
+                </div>
+              </div>
+              <div class="storage-summary-box">
+                <div class="storage-total-row">
+                  <span>إجمالي المساحة المستخدمة</span>
+                  <strong id="sys-storage-total" dir="ltr">—</strong>
+                </div>
+                <div class="storage-metrics-grid" id="sys-storage-breakdown">
+                  <div class="sm-item"><small>قاعدة البيانات</small><strong id="sys-db-size" dir="ltr">—</strong></div>
+                  <div class="sm-item"><small>الصور المرفوعة</small><strong id="sys-img-count">—</strong></div>
+                  <div class="sm-item"><small>الفيديوهات المرفوعة</small><strong id="sys-vid-count">—</strong></div>
+                  <div class="sm-item"><small>ملفات غير مستخدمة</small><strong id="sys-orphan-info">—</strong></div>
+                </div>
+              </div>
+              <div class="sys-actions-row">
+                <button type="button" class="btn btn-navy btn-sm" id="download-db-backup-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>تحميل نسخة احتياطية كاملة</span>
                 </button>
-                <button type="button" class="btn btn-danger-soft" id="logout-btn">تسجيل الخروج</button>
+                <button type="button" class="btn btn-outline btn-sm" id="clean-orphans-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                  <span>تنظيف الملفات غير المستخدمة</span>
+                </button>
               </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-head">
+                <div>
+                  <h2>سجل نشاط المشرفين</h2>
+                  <p>آخر الإضافات والتعديلات والحذف داخل لوحة الإدارة</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="refresh-system-btn">تحديث</button>
+              </div>
+              <div class="activity-log-list" id="activity-log-box"></div>
             </div>
           </div>
         </section>
@@ -565,14 +748,6 @@
     </div>
   </div>
 
-  <!-- Floating Unsaved Changes Bar -->
-  <div class="unsaved-bar hidden" id="unsaved-bar">
-    <span>لديك تعديلات غير محفوظة</span>
-    <button type="button" class="btn btn-gold btn-sm" id="unsaved-save-btn">حفظ ونشر الآن</button>
-  </div>
-
-  <!-- Sleek Floating Toast Notification -->
   <div class="studio-toast hidden" id="save-toast" role="status"></div>
-
 </body>
 </html>

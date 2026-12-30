@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
-  <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <script defer src="data.js?v=17"></script>
+  <script defer src="app.js?v=17"></script>
 </head>
 <body>
 
@@ -33,11 +33,11 @@
 
       <nav class="desktop-nav" id="desktop-nav" aria-label="التنقل الرئيسي">
         <a href="#home" class="nav-item is-active" data-i18n="nav.home">الرئيسية</a>
-        <a href="#about" class="nav-item" data-i18n="nav.about">عن الشركة</a>
-        <a href="#divisions" class="nav-item" data-i18n="nav.divisions">الأقسام</a>
+        <a href="#projects" class="nav-item" data-i18n="nav.projects">المشاريع</a>
         <a href="#services" class="nav-item" data-i18n="nav.services">خدماتنا</a>
-        <a href="#projects" class="nav-item" data-i18n="nav.projects">المشاريع المنفذة</a>
+        <a href="#divisions" class="nav-item" data-i18n="nav.divisions">الأقسام المتخصصة</a>
         <a href="#contact" class="nav-item" data-i18n="nav.showroom">تواصل معنا</a>
+        <a href="#about" class="nav-item" data-i18n="nav.about">عن الشركة</a>
       </nav>
 
       <div class="header-actions">
@@ -59,11 +59,11 @@
       </div>
       <nav class="drawer-nav">
         <a href="#home" data-i18n="nav.home">الرئيسية</a>
-        <a href="#about" data-i18n="nav.about">عن الشركة</a>
-        <a href="#divisions" data-i18n="nav.divisions">الأقسام</a>
+        <a href="#projects" data-i18n="nav.projects">المشاريع</a>
         <a href="#services" data-i18n="nav.services">خدماتنا</a>
-        <a href="#projects" data-i18n="nav.projects">المشاريع المنفذة</a>
+        <a href="#divisions" data-i18n="nav.divisions">الأقسام المتخصصة</a>
         <a href="#contact" data-i18n="nav.showroom">تواصل معنا</a>
+        <a href="#about" data-i18n="nav.about">عن الشركة</a>
       </nav>
       <div class="drawer-foot">
         <button type="button" class="btn btn-outline-dark btn-full" id="mobile-lang-btn">English</button>
@@ -207,6 +207,9 @@
         <!-- Strictly 3 Projects Per Row on Desktop, 2 on Tablet, 1 on Mobile -->
         <div class="projects-grid" id="projects-grid"></div>
         <div class="empty-box hidden" id="projects-empty"></div>
+        <div class="hidden" id="projects-more-wrap" style="margin-top:28px;text-align:center;">
+          <button type="button" class="btn btn-outline-dark" id="projects-load-more-btn"></button>
+        </div>
       </div>
     </section>
 
@@ -240,7 +243,7 @@
               </div>
             </div>
             <div class="showroom-map">
-              <iframe id="showroom-map-iframe" title="موقع معرض البتول" src="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <iframe id="showroom-map-iframe" title="موقع معرض البتول" src="" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
           </div>
 
@@ -267,6 +270,10 @@
               </div>
             </div>
             <div class="form-group">
+              <label for="inq-email" data-i18n="contact.formEmail">البريد الإلكتروني (اختياري)</label>
+              <input type="email" id="inq-email" dir="ltr" autocomplete="email" placeholder="example@gmail.com" />
+            </div>
+            <div class="form-group">
               <label for="inq-notes" data-i18n="contact.formNotes">تفاصيل المقاسات أو الأعمال المطلوبة</label>
               <textarea id="inq-notes" rows="3" required></textarea>
             </div>
@@ -277,6 +284,7 @@
               </button>
               <button type="button" class="btn btn-outline-dark" id="inq-mail-btn" data-i18n="contact.formSendMail">إرسال عبر البريد الإلكتروني</button>
             </div>
+            <div class="inq-feedback hidden" id="inq-feedback" role="status"></div>
           </form>
         </div>
 
@@ -357,7 +365,7 @@
               <button type="button" class="pm-switch is-active" id="pm-tab-photos">معرض الصور</button>
               <button type="button" class="pm-switch hidden" id="pm-tab-video">فيديو المشروع</button>
             </div>
-            <span class="pm-counter" id="pm-counter">1 / 6</span>
+            <span class="pm-counter" id="pm-counter">1 / 4</span>
           </div>
 
           <div class="pm-stage" id="pm-photo-stage">
@@ -380,6 +388,7 @@
           <div class="pm-meta">
             <div><small data-i18n="projects.locationLabel">الموقع</small><strong id="pm-loc"></strong></div>
             <div><small data-i18n="projects.scopeLabel">الأقسام المنفذة</small><strong id="pm-divs"></strong></div>
+            <div id="pm-dates-wrap" class="hidden"><small id="pm-dates-label">فترة التنفيذ</small><strong id="pm-dates"></strong></div>
           </div>
           <p class="pm-desc" id="pm-desc"></p>
           <a href="#contact" class="btn btn-navy btn-full" id="pm-inquire" data-i18n="divisions.drawerInquireBtn">استفسر عن مشروع مماثل</a>

@@ -47,6 +47,8 @@ db.exec(`
     images_json TEXT DEFAULT '[]',
     video TEXT DEFAULT '',
     video_duration REAL DEFAULT 0,
+    start_date TEXT DEFAULT '',
+    end_date TEXT DEFAULT '',
     completed INTEGER DEFAULT 1,
     pinned INTEGER DEFAULT 0,
     sort_order INTEGER DEFAULT 0,
@@ -54,20 +56,156 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_proj_cat ON projects(category);
   CREATE INDEX IF NOT EXISTS idx_proj_pin ON projects(pinned DESC, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_proj_sort ON projects(sort_order ASC, pinned DESC, created_at DESC);
   CREATE TABLE IF NOT EXISTS leads (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
+    email TEXT DEFAULT '',
     division TEXT DEFAULT '',
     location TEXT DEFAULT '',
     notes TEXT DEFAULT '',
+    admin_note TEXT DEFAULT '',
+    channel TEXT DEFAULT 'whatsapp',
     status TEXT DEFAULT 'new',
+    ip_hash TEXT DEFAULT '',
+    updated_at TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    username TEXT DEFAULT 'admin',
+    role TEXT DEFAULT 'superadmin',
+    expires_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS activity_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_username TEXT NOT NULL,
+    actor_name TEXT NOT NULL,
+    actor_role TEXT DEFAULT 'editor',
+    action_type TEXT NOT NULL,
+    summary TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
 `);
 
-function hashPw(pw, salt) {
+// Safe SQLite migrations for existing databases
+(function ensureSchemaMigrations() {
+  const projCols = new Set(db.prepare("PRAGMA table_info(projects)").all().map((c) => c.name));
+  if (!projCols.has("start_date")) db.exec("ALTER TABLE projects ADD COLUMN start_date TEXT DEFAULT ''");
+  if (!projCols.has("end_date")) db.exec("ALTER TABLE projects ADD COLUMN end_date TEXT DEFAULT ''");
+
+  const leadCols = new Set(db.prepare("PRAGMA table_info(leads)").all().map((c) => c.name));
+  if (!leadCols.has("email")) db.exec("ALTER TABLE leads ADD COLUMN email TEXT DEFAULT ''");
+  if (!leadCols.has("channel")) db.exec("ALTER TABLE leads ADD COLUMN channel TEXT DEFAULT 'whatsapp'");
+  if (!leadCols.has("admin_note")) db.exec("ALTER TABLE leads ADD COLUMN admin_note TEXT DEFAULT ''");
+  if (!leadCols.has("updated_at")) db.exec("ALTER TABLE leads ADD COLUMN updated_at TEXT DEFAULT ''");
+  if (!leadCols.has("ip_hash")) db.exec("ALTER TABLE leads ADD COLUMN ip_hash TEXT DEFAULT ''");
+
+  const sessCols = new Set(db.prepare("PRAGMA table_info(sessions)").all().map((c) => c.name));
+  if (!sessCols.has("username")) db.exec("ALTER TABLE sessions ADD COLUMN username TEXT DEFAULT 'admin'");
+  if (!sessCols.has("role")) db.exec("ALTER TABLE sessions ADD COLUMN role TEXT DEFAULT 'superadmin'");
+})();
+
+function logActivity(user, actionType, summary) {
+  try {
+    const uname = (user && user.username) || "admin";
+    const dname = (user && (user.displayName || user.username)) || uname;
+    const role = (user && user.role) || "editor";
+    db.prepare(`
+      INSERT INTO activity_log (actor_username, actor_name, actor_role, action_type, summary, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(uname, dname, role, String(actionType || "action"), String(summary || "").slice(0, 300), new Date().toISOString());
+    db.exec("DELETE FROM activity_log WHERE id NOT IN (SELECT id FROM activity_log ORDER BY id DESC LIMIT 200)");
+  } catch (e) {
+    console.error("Activity log error:", e.message);
+  }
+}
+
+function extractUploadBasename(urlStr) {
+  const raw = String(urlStr || "").trim().replace(/^\/+/, "");
+  if (!raw.startsWith("assets/uploads/")) return "";
+  const name = raw.slice("assets/uploads/".length).split("?")[0].split("#")[0];
+  if (!name || name.includes("..") || name.includes("/") || name.includes("\\")) return "";
+  return /^[a-zA-Z0-9._-]+$/.test(name) ? name : "";
+}
+
+function collectMetaUploadUrls(meta) {
+  const urls = [];
+  if (!meta || typeof meta !== "object") return urls;
+  if (meta.about && meta.about.image) urls.push(meta.about.image);
+  if (Array.isArray(meta.heroSlides)) {
+    meta.heroSlides.forEach((s) => { if (s && s.image) urls.push(s.image); });
+  }
+  if (Array.isArray(meta.divisions)) {
+    meta.divisions.forEach((d) => {
+      if (!d) return;
+      if (d.cover) urls.push(d.cover);
+      if (Array.isArray(d.works)) {
+        d.works.forEach((w) => { if (w && w.image) urls.push(w.image); });
+      }
+    });
+  }
+  return urls;
+}
+
+function getReferencedUploadFiles() {
+  const active = new Set();
+  const addUrl = (u) => {
+    const base = extractUploadBasename(u);
+    if (base) active.add(base);
+  };
+  collectMetaUploadUrls(getKv("site_meta")).forEach(addUrl);
+  const rows = db.prepare("SELECT images_json, video FROM projects").all();
+  rows.forEach((r) => {
+    try {
+      const imgs = JSON.parse(r.images_json || "[]");
+      if (Array.isArray(imgs)) imgs.forEach(addUrl);
+    } catch (_) {}
+    if (r.video) addUrl(r.video);
+  });
+  return active;
+}
+
+function cleanupUnreferencedCandidates(candidateUrls) {
+  const bases = new Set();
+  (candidateUrls || []).forEach((u) => {
+    const base = extractUploadBasename(u);
+    if (base) bases.add(base);
+  });
+  if (!bases.size) return 0;
+  const activeSet = getReferencedUploadFiles();
+  let deleted = 0;
+  bases.forEach((name) => {
+    if (activeSet.has(name)) return;
+    const fp = path.join(UPLOADS_DIR, name);
+    try {
+      if (fs.existsSync(fp) && fs.statSync(fp).isFile()) {
+        fs.unlinkSync(fp);
+        deleted++;
+      }
+    } catch (_) {}
+  });
+  return deleted;
+}
+
+function hashPbkdf2(pw, salt) {
+  return crypto.pbkdf2Sync(String(pw), salt, 100000, 32, "sha256").toString("hex");
+}
+
+function hashScryptLegacy(pw, salt) {
   return crypto.scryptSync(String(pw), salt, 64).toString("hex");
+}
+
+function verifyPasswordRecord(pw, rec) {
+  if (!rec || !rec.hash || !rec.salt) return false;
+  const attempt = rec.algo === "scrypt"
+    ? hashScryptLegacy(pw, rec.salt)
+    : hashPbkdf2(pw, rec.salt);
+  const aBuf = Buffer.from(attempt, "hex");
+  const bBuf = Buffer.from(rec.hash, "hex");
+  if (aBuf.length !== bBuf.length) return false;
+  return crypto.timingSafeEqual(aBuf, bBuf);
 }
 
 function getKv(key) {
@@ -82,9 +220,32 @@ function setKv(key, obj) {
 
 // Seed SQLite from data.js on first run
 (function seedIfEmpty() {
-  if (!getKv("auth")) {
-    const salt = crypto.randomBytes(16).toString("hex");
-    setKv("auth", { salt, hash: hashPw("elbatoul2026", salt) });
+  if (!getKv("admins_v2")) {
+    const oldAuth = getKv("auth");
+    if (oldAuth && oldAuth.salt && oldAuth.hash && !verifyPasswordRecord("elbatoul2026", { algo: "scrypt", salt: oldAuth.salt, hash: oldAuth.hash })) {
+      setKv("admins_v2", [{
+        id: "admin-1",
+        username: "admin",
+        displayName: "الأدمن الرئيسي",
+        role: "superadmin",
+        algo: "scrypt",
+        salt: oldAuth.salt,
+        hash: oldAuth.hash,
+        createdAt: new Date().toISOString()
+      }]);
+    } else {
+      const salt = crypto.randomBytes(16).toString("hex");
+      setKv("admins_v2", [{
+        id: "admin-1",
+        username: "admin",
+        displayName: "الأدمن الرئيسي",
+        role: "superadmin",
+        algo: "pbkdf2",
+        salt,
+        hash: hashPbkdf2("elbatoul2026", salt),
+        createdAt: new Date().toISOString()
+      }]);
+    }
   }
 
   let initial = null;
@@ -99,16 +260,52 @@ function setKv(key, obj) {
   }
 
   if (!getKv("site_meta") && initial) {
+    const divisions = initial.divisions || [];
     const meta = {
       brand: initial.brand || {},
       about: initial.about || {},
       contact: initial.contact || {},
       ui: initial.ui || {},
-      divisions: initial.divisions || [],
+      heroSlides: divisions.slice(0, 5).map((d, i) => ({
+        id: `slide-${i + 1}`,
+        image: d.cover || "",
+        titleAr: d.titleAr || "",
+        titleEn: d.titleEn || ""
+      })),
+      marqueeItems: divisions.map((d, i) => ({
+        id: `mq-${i + 1}`,
+        textAr: d.titleAr || "",
+        textEn: d.titleEn || d.titleAr || ""
+      })),
+      divisions,
       services: initial.services || [],
       projectCategories: initial.projectCategories || []
     };
     setKv("site_meta", meta);
+  } else {
+    const existingMeta = getKv("site_meta");
+    if (existingMeta) {
+      let dirty = false;
+      const divs = Array.isArray(existingMeta.divisions) ? existingMeta.divisions : [];
+      if (!Array.isArray(existingMeta.heroSlides) || existingMeta.heroSlides.length === 0) {
+        existingMeta.heroSlides = divs.slice(0, 5).map((d, i) => ({
+          id: `slide-${i + 1}`,
+          image: d.cover || "",
+          titleAr: d.titleAr || "",
+          titleEn: d.titleEn || ""
+        }));
+        dirty = true;
+      }
+      if (!Array.isArray(existingMeta.marqueeItems) || existingMeta.marqueeItems.length === 0) {
+        existingMeta.marqueeItems = divs.map((d, i) => ({
+          id: `mq-${i + 1}`,
+          textAr: d.titleAr || "",
+          textEn: d.titleEn || d.titleAr || ""
+        }));
+        dirty = true;
+      }
+      if (dirty) setKv("site_meta", existingMeta);
+    }
   }
 
   const countRow = db.prepare("SELECT COUNT(*) AS cnt FROM projects").get();
@@ -171,8 +368,11 @@ function rowToProject(r) {
     images: Array.isArray(imgs) ? imgs.filter(Boolean).slice(0, 4) : [],
     video: r.video || "",
     videoDuration: Number(r.video_duration || 0),
+    startDate: r.start_date || "",
+    endDate: r.end_date || "",
     completed: r.completed === 1,
     pinned: r.pinned === 1,
+    sortOrder: Number(r.sort_order || 0),
     createdAt: r.created_at
   };
 }
@@ -187,22 +387,42 @@ function getTotalProjectsCount() {
   return Number(r.cnt || 0);
 }
 
-const activeTokens = new Map();
-function createToken() {
-  const t = crypto.randomBytes(32).toString("hex");
-  activeTokens.set(t, Date.now() + 1000 * 60 * 60 * 24 * 14);
-  return t;
+function getAdmins() {
+  const list = getKv("admins_v2");
+  return Array.isArray(list) ? list : [];
+}
+
+function getBearerToken(req) {
+  const h = req.headers["authorization"] || "";
+  return h.startsWith("Bearer ") ? h.slice(7).trim() : "";
+}
+
+function createSession(adminUser) {
+  const tok = crypto.randomBytes(32).toString("hex");
+  const expiresAt = Math.floor(Date.now() / 1000) + 86400 * 14;
+  db.prepare("INSERT INTO sessions (token, username, role, expires_at) VALUES (?, ?, ?, ?)")
+    .run(tok, adminUser.username, adminUser.role || "editor", expiresAt);
+  return tok;
+}
+
+function getSessionUser(req) {
+  const tok = getBearerToken(req);
+  if (!tok) return null;
+  const row = db.prepare("SELECT token, username, role, expires_at FROM sessions WHERE token = ?").get(tok);
+  if (!row) return null;
+  if (Math.floor(Date.now() / 1000) > Number(row.expires_at)) {
+    db.prepare("DELETE FROM sessions WHERE token = ?").run(tok);
+    return null;
+  }
+  const admins = getAdmins();
+  const found = admins.find((a) => a.username === row.username);
+  return found
+    ? { token: tok, id: found.id, username: found.username, displayName: found.displayName || found.username, role: found.role || "editor" }
+    : { token: tok, id: "", username: row.username, displayName: row.username, role: row.role || "editor" };
 }
 
 function isAuthorized(req) {
-  const h = req.headers["authorization"] || "";
-  const tok = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
-  if (!tok || !activeTokens.has(tok)) return false;
-  if (Date.now() > activeTokens.get(tok)) {
-    activeTokens.delete(tok);
-    return false;
-  }
-  return true;
+  return Boolean(getSessionUser(req));
 }
 
 const MIME_TYPES = {
@@ -227,11 +447,17 @@ const MIME_TYPES = {
 const IMG_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg"]);
 const VID_EXT = new Set([".mp4", ".webm", ".mov", ".ogg"]);
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Upload-Id, X-Chunk-Index, X-Total-Chunks, X-Filename"
+};
+
 function sendJson(res, code, obj) {
-  res.writeHead(code, {
+  res.writeHead(code, Object.assign({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
-  });
+  }, CORS_HEADERS));
   res.end(JSON.stringify(obj));
 }
 
@@ -294,59 +520,187 @@ function serveStatic(req, res, filePath) {
       "Content-Type": type,
       "Content-Length": stat.size,
       "Accept-Ranges": "bytes",
-      "Cache-Control": ext === ".html" || ext === ".js" || ext === ".css" ? "no-cache" : "public, max-age=86400"
+      "Cache-Control": ext === ".html" || ext === ".js" || ext === ".css" ? "no-store, no-cache, must-revalidate" : "public, max-age=86400"
     });
     fs.createReadStream(filePath).pipe(res);
   });
 }
 
 const server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, CORS_HEADERS);
+    res.end();
+    return;
+  }
   const urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const pathname = decodeURIComponent(urlObj.pathname);
 
   try {
     // 1. Server Status
     if (pathname === "/api/status" && req.method === "GET") {
+      const user = getSessionUser(req);
       const newLeads = db.prepare("SELECT COUNT(*) AS cnt FROM leads WHERE status = 'new'").get().cnt;
       return sendJson(res, 200, {
         ok: true,
         engine: "sqlite",
-        authenticated: isAuthorized(req),
+        authenticated: Boolean(user),
+        user: user ? { id: user.id, username: user.username, displayName: user.displayName, role: user.role } : null,
         totalProjects: getTotalProjectsCount(),
         completedProjects: getCompletedCount(),
         newLeads: Number(newLeads || 0)
       });
     }
 
-    // 2. Login & Password
+    // 2. Login, Logout, Profile/Password & Multi-Admin Management
     if (pathname === "/api/login" && req.method === "POST") {
       const body = await readJson(req);
-      const auth = getKv("auth");
-      const attempt = hashPw(body.password || "", auth.salt);
-      if (
-        attempt.length === auth.hash.length &&
-        crypto.timingSafeEqual(Buffer.from(attempt, "hex"), Buffer.from(auth.hash, "hex"))
-      ) {
-        return sendJson(res, 200, { ok: true, token: createToken() });
+      const username = (String(body.username || "admin").trim().toLowerCase()) || "admin";
+      const password = String(body.password || "");
+      const admins = getAdmins();
+      const user = admins.find((a) => String(a.username || "").toLowerCase() === username);
+      if (user && verifyPasswordRecord(password, user)) {
+        const token = createSession(user);
+        logActivity({ username: user.username, displayName: user.displayName || user.username, role: user.role || "editor" }, "login", "تسجيل دخول إلى لوحة الإدارة");
+        return sendJson(res, 200, {
+          ok: true,
+          token,
+          user: { id: user.id, username: user.username, displayName: user.displayName || user.username, role: user.role || "editor" }
+        });
       }
-      return sendJson(res, 401, { ok: false, error: "كلمة المرور غير صحيحة" });
+      return sendJson(res, 401, { ok: false, error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
+    }
+
+    if (pathname === "/api/logout" && req.method === "POST") {
+      const tok = getBearerToken(req);
+      if (tok) db.prepare("DELETE FROM sessions WHERE token = ?").run(tok);
+      return sendJson(res, 200, { ok: true });
     }
 
     if (pathname === "/api/password" && req.method === "POST") {
-      if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
       const body = await readJson(req);
-      const nw = String(body.newPassword || "").trim();
-      if (nw.length < 4) return sendJson(res, 400, { ok: false, error: "كلمة المرور قصيرة جداً" });
-      const salt = crypto.randomBytes(16).toString("hex");
-      setKv("auth", { salt, hash: hashPw(nw, salt) });
-      return sendJson(res, 200, { ok: true });
+      const admins = getAdmins();
+      const idx = admins.findIndex((a) => a.id === session.id || a.username === session.username);
+      if (idx === -1) return sendJson(res, 404, { ok: false, error: "لم يتم العثور على الحساب" });
+
+      const curPw = String(body.currentPassword || "");
+      const newPw = String(body.newPassword || "").trim();
+      const newUsername = body.username !== undefined ? String(body.username || "").trim().toLowerCase() : admins[idx].username;
+      const newDisplay = body.displayName !== undefined ? String(body.displayName || "").trim() : admins[idx].displayName;
+
+      if (!verifyPasswordRecord(curPw, admins[idx])) {
+        return sendJson(res, 400, { ok: false, error: "كلمة المرور الحالية غير صحيحة" });
+      }
+      if (!newDisplay) {
+        return sendJson(res, 400, { ok: false, error: "يرجى كتابة الاسم المعروض" });
+      }
+      if (newUsername.length < 3 || !/^[a-z0-9_.-]+$/.test(newUsername)) {
+        return sendJson(res, 400, { ok: false, error: "اسم المستخدم يجب أن يكون 3 أحرف إنجليزية أو أرقام على الأقل" });
+      }
+      if (admins.some((a, i) => i !== idx && String(a.username || "").toLowerCase() === newUsername)) {
+        return sendJson(res, 400, { ok: false, error: "اسم المستخدم مستخدم بالفعل لحساب آخر" });
+      }
+      if (newPw && newPw.length < 4) {
+        return sendJson(res, 400, { ok: false, error: "كلمة المرور الجديدة يجب أن تكون 4 خانات على الأقل" });
+      }
+
+      const oldUsername = admins[idx].username;
+      admins[idx].displayName = newDisplay;
+      admins[idx].username = newUsername;
+      if (newPw) {
+        const salt = crypto.randomBytes(16).toString("hex");
+        admins[idx].algo = "pbkdf2";
+        admins[idx].salt = salt;
+        admins[idx].hash = hashPbkdf2(newPw, salt);
+      }
+      setKv("admins_v2", admins);
+      if (oldUsername !== newUsername) {
+        db.prepare("UPDATE sessions SET username = ? WHERE username = ?").run(newUsername, oldUsername);
+      }
+      logActivity({ username: newUsername, displayName: newDisplay, role: admins[idx].role || "editor" }, "profile", "تحديث بيانات الحساب الشخصي");
+      return sendJson(res, 200, {
+        ok: true,
+        user: { id: admins[idx].id, username: admins[idx].username, displayName: admins[idx].displayName, role: admins[idx].role }
+      });
+    }
+
+    if (pathname === "/api/admins" && req.method === "GET") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      if (session.role !== "superadmin") return sendJson(res, 403, { ok: false, error: "هذا القسم مخصص للأدمن الرئيسي فقط" });
+      const items = getAdmins().map((a) => ({
+        id: a.id,
+        username: a.username,
+        displayName: a.displayName || a.username,
+        role: a.role || "editor",
+        createdAt: a.createdAt || ""
+      }));
+      return sendJson(res, 200, { ok: true, items });
+    }
+
+    if (pathname === "/api/admins" && req.method === "POST") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      if (session.role !== "superadmin") return sendJson(res, 403, { ok: false, error: "هذا القسم مخصص للأدمن الرئيسي فقط" });
+      const body = await readJson(req);
+      const admins = getAdmins();
+
+      if (body.action === "create") {
+        const username = String(body.username || "").trim().toLowerCase();
+        const displayName = String(body.displayName || "").trim();
+        const password = String(body.password || "");
+        const role = body.role === "superadmin" ? "superadmin" : "editor";
+        if (!displayName) return sendJson(res, 400, { ok: false, error: "الاسم المعروض مطلوب" });
+        if (username.length < 3 || !/^[a-z0-9_.-]+$/.test(username)) {
+          return sendJson(res, 400, { ok: false, error: "اسم المستخدم يجب أن يكون 3 أحرف إنجليزية/أرقام على الأقل" });
+        }
+        if (password.length < 4) return sendJson(res, 400, { ok: false, error: "كلمة المرور يجب أن تكون 4 خانات على الأقل" });
+        if (admins.some((a) => String(a.username || "").toLowerCase() === username)) {
+          return sendJson(res, 400, { ok: false, error: "اسم المستخدم مسجل مسبقاً" });
+        }
+        const salt = crypto.randomBytes(16).toString("hex");
+        admins.push({
+          id: "admin-" + Date.now() + "-" + crypto.randomBytes(2).toString("hex"),
+          username,
+          displayName,
+          role,
+          algo: "pbkdf2",
+          salt,
+          hash: hashPbkdf2(password, salt),
+          createdAt: new Date().toISOString()
+        });
+        setKv("admins_v2", admins);
+        logActivity(session, "admin_create", "إضافة حساب مشرف: " + displayName + " (@" + username + ")");
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (body.action === "delete") {
+        const targetId = String(body.id || "");
+        if (targetId === session.id) {
+          return sendJson(res, 400, { ok: false, error: "لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول" });
+        }
+        const target = admins.find((a) => a.id === targetId);
+        if (!target) return sendJson(res, 404, { ok: false, error: "الحساب غير موجود" });
+        const superCount = admins.filter((a) => a.role === "superadmin").length;
+        if (target.role === "superadmin" && superCount <= 1) {
+          return sendJson(res, 400, { ok: false, error: "لا يمكن حذف آخر حساب أدمن رئيسي" });
+        }
+        const next = admins.filter((a) => a.id !== targetId);
+        setKv("admins_v2", next);
+        db.prepare("DELETE FROM sessions WHERE username = ?").run(target.username);
+        logActivity(session, "admin_delete", "حذف حساب مشرف: @" + target.username);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      return sendJson(res, 400, { ok: false, error: "عملية غير معروفة" });
     }
 
     // 3. Site Metadata (Brand, About, Contact, 12 Divisions, Services + First Page of Projects)
     if (pathname === "/api/bootstrap" && req.method === "GET") {
       const meta = getKv("site_meta") || {};
       const limit = Math.min(48, Math.max(1, parseInt(urlObj.searchParams.get("limit") || "9", 10)));
-      const rows = db.prepare("SELECT * FROM projects ORDER BY pinned DESC, created_at DESC LIMIT ?").all(limit);
+      const rows = db.prepare("SELECT * FROM projects ORDER BY sort_order ASC, pinned DESC, created_at DESC LIMIT ?").all(limit);
       const catRows = db.prepare("SELECT category, COUNT(*) AS cnt FROM projects GROUP BY category").all();
       const categoryCounts = { all: getTotalProjectsCount() };
       catRows.forEach((r) => { categoryCounts[r.category] = Number(r.cnt); });
@@ -372,28 +726,39 @@ const server = http.createServer(async (req, res) => {
     // Full site data for the main website (meta + all projects)
     if (pathname === "/api/data" && req.method === "GET") {
       const meta = getKv("site_meta") || {};
-      const rows = db.prepare("SELECT * FROM projects ORDER BY pinned DESC, created_at DESC").all();
+      const rows = db.prepare("SELECT * FROM projects ORDER BY sort_order ASC, pinned DESC, created_at DESC").all();
       return sendJson(res, 200, { ok: true, data: Object.assign({}, meta, { projects: rows.map(rowToProject) }) });
     }
 
     // Save Site Metadata (Brand, About, Contact, Divisions, Services)
     if (pathname === "/api/meta" && req.method === "POST") {
-      if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
       const body = await readJson(req, 15 * 1024 * 1024);
       const current = getKv("site_meta") || {};
+      const oldMetaUrls = collectMetaUploadUrls(current);
       const updated = {
         brand: body.brand !== undefined ? body.brand : current.brand,
         about: body.about !== undefined ? body.about : current.about,
         contact: body.contact !== undefined ? body.contact : current.contact,
-        ui: current.ui || {},
+        ui: (body.ui && typeof body.ui === "object") ? body.ui : (current.ui || {}),
+        heroSlides: (Array.isArray(body.heroSlides) ? body.heroSlides : (current.heroSlides || [])).slice(0, 6),
+        marqueeItems: Array.isArray(body.marqueeItems) ? body.marqueeItems : (current.marqueeItems || []),
         divisions: Array.isArray(body.divisions) ? body.divisions : current.divisions,
         services: Array.isArray(body.services) ? body.services : current.services,
         projectCategories: Array.isArray(body.projectCategories) ? body.projectCategories : current.projectCategories
       };
+      if (updated.brand && typeof updated.brand === "object") {
+        updated.brand.previousProjectsOffset = 0;
+        updated.brand.customDivisionsCount = "";
+        updated.brand.customYearsExperience = "";
+      }
       (updated.divisions || []).forEach((d, idx) => {
         d.num = String(idx + 1).padStart(2, "0");
       });
       setKv("site_meta", updated);
+      cleanupUnreferencedCandidates(oldMetaUrls);
+      logActivity(session, "meta_update", "تحديث إعدادات الموقع والأقسام");
       return sendJson(res, 200, {
         ok: true,
         meta: updated,
@@ -430,7 +795,7 @@ const server = http.createServer(async (req, res) => {
       const offset = (page - 1) * limit;
 
       const rows = db.prepare(
-        `SELECT * FROM projects ${whereSql} ORDER BY pinned DESC, created_at DESC LIMIT ? OFFSET ?`
+        `SELECT * FROM projects ${whereSql} ORDER BY sort_order ASC, pinned DESC, created_at DESC LIMIT ? OFFSET ?`
       ).all(...params, limit, offset);
 
       return sendJson(res, 200, {
@@ -447,7 +812,8 @@ const server = http.createServer(async (req, res) => {
 
     // Create or Update Single Project (Max 4 Photos + 1 Video <= 50s)
     if (pathname === "/api/projects" && req.method === "POST") {
-      if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
       const p = await readJson(req);
 
       const id = String(p.id || ("proj-" + Date.now() + "-" + crypto.randomBytes(2).toString("hex"))).trim();
@@ -462,15 +828,39 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, error: "مدة الفيديو تتجاوز الحد المسموح (50 ثانية كحد أقصى)" });
       }
 
-      const existing = db.prepare("SELECT created_at FROM projects WHERE id = ?").get(id);
+      const startDate = String(p.startDate || "").trim();
+      const endDate = String(p.endDate || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(startDate) && /^\d{4}-\d{2}-\d{2}$/.test(endDate) && endDate < startDate) {
+        return sendJson(res, 400, { ok: false, error: "تاريخ الانتهاء لا يمكن أن يكون قبل تاريخ البدء" });
+      }
+
+      const existing = db.prepare("SELECT created_at, sort_order, pinned, images_json, video FROM projects WHERE id = ?").get(id);
       const createdAt = existing ? existing.created_at : Date.now();
+      let sortOrder = 0;
+      if (typeof p.sortOrder === "number" && Number.isFinite(p.sortOrder)) {
+        sortOrder = Math.trunc(p.sortOrder);
+      } else if (!existing || (p.pinned && Number(existing.pinned) !== 1)) {
+        const minRow = db.prepare("SELECT COALESCE(MIN(sort_order), 1) AS m FROM projects").get();
+        sortOrder = Number(minRow.m) - 1;
+      } else {
+        sortOrder = Number(existing.sort_order || 0);
+      }
+
+      const oldMediaUrls = [];
+      if (existing) {
+        try {
+          const oldImgs = JSON.parse(existing.images_json || "[]");
+          if (Array.isArray(oldImgs)) oldImgs.forEach((u) => oldMediaUrls.push(u));
+        } catch (_) {}
+        if (existing.video) oldMediaUrls.push(existing.video);
+      }
 
       db.prepare(`
         INSERT INTO projects (
           id, title_ar, title_en, location_ar, location_en, category,
           sector_ar, sector_en, divisions_ar, divisions_en, desc_ar, desc_en,
-          images_json, video, video_duration, completed, pinned, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          images_json, video, video_duration, start_date, end_date, completed, pinned, sort_order, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           title_ar = excluded.title_ar,
           title_en = excluded.title_en,
@@ -486,8 +876,11 @@ const server = http.createServer(async (req, res) => {
           images_json = excluded.images_json,
           video = excluded.video,
           video_duration = excluded.video_duration,
+          start_date = excluded.start_date,
+          end_date = excluded.end_date,
           completed = excluded.completed,
-          pinned = excluded.pinned
+          pinned = excluded.pinned,
+          sort_order = excluded.sort_order
       `).run(
         id,
         titleAr,
@@ -504,10 +897,16 @@ const server = http.createServer(async (req, res) => {
         JSON.stringify(images),
         video,
         videoDuration,
+        startDate,
+        endDate,
         p.completed === false ? 0 : 1,
         p.pinned ? 1 : 0,
+        sortOrder,
         createdAt
       );
+
+      if (oldMediaUrls.length) cleanupUnreferencedCandidates(oldMediaUrls);
+      logActivity(session, "project_save", (existing ? "تعديل مشروع: " : "إضافة مشروع جديد: ") + titleAr);
 
       const savedRow = db.prepare("SELECT * FROM projects WHERE id = ?").get(id);
       return sendJson(res, 200, {
@@ -518,11 +917,45 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Delete Project
-    if (pathname === "/api/projects/delete" && req.method === "POST") {
-      if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
+    // Reorder Projects (Drag & Drop)
+    if (pathname === "/api/projects/reorder" && req.method === "POST") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
       const body = await readJson(req);
-      db.prepare("DELETE FROM projects WHERE id = ?").run(String(body.id || ""));
+      const orderedIds = Array.isArray(body.orderedIds) ? body.orderedIds.map((x) => String(x || "").trim()).filter(Boolean) : [];
+      const startOrder = Number.isFinite(Number(body.startOrder)) ? Math.trunc(Number(body.startOrder)) : 0;
+      if (!orderedIds.length) return sendJson(res, 400, { ok: false, error: "قائمة الترتيب فارغة" });
+      const upd = db.prepare("UPDATE projects SET sort_order = ? WHERE id = ?");
+      db.exec("BEGIN");
+      try {
+        orderedIds.forEach((pid, idx) => upd.run(startOrder + idx, pid));
+        db.exec("COMMIT");
+      } catch (txErr) {
+        db.exec("ROLLBACK");
+        throw txErr;
+      }
+      logActivity(session, "project_reorder", "إعادة ترتيب عرض المشاريع المنفذة");
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Delete Project (+ auto-cleanup orphaned uploaded media)
+    if (pathname === "/api/projects/delete" && req.method === "POST") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "يرجى تسجيل الدخول" });
+      const body = await readJson(req);
+      const targetId = String(body.id || "");
+      const oldRow = db.prepare("SELECT title_ar, images_json, video FROM projects WHERE id = ?").get(targetId);
+      const oldMediaUrls = [];
+      if (oldRow) {
+        try {
+          const oldImgs = JSON.parse(oldRow.images_json || "[]");
+          if (Array.isArray(oldImgs)) oldImgs.forEach((u) => oldMediaUrls.push(u));
+        } catch (_) {}
+        if (oldRow.video) oldMediaUrls.push(oldRow.video);
+      }
+      db.prepare("DELETE FROM projects WHERE id = ?").run(targetId);
+      if (oldMediaUrls.length) cleanupUnreferencedCandidates(oldMediaUrls);
+      logActivity(session, "project_delete", "حذف مشروع: " + (oldRow ? oldRow.title_ar : targetId));
       return sendJson(res, 200, {
         ok: true,
         totalProjects: getTotalProjectsCount(),
@@ -573,22 +1006,36 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // 6. Customer Leads / Quote Requests Inbox
+    // 6. Customer Leads / Quote Requests Inbox (+ Anti-Spam Rate Limit & CRM Notes)
     if (pathname === "/api/leads" && req.method === "POST") {
       const b = await readJson(req);
-      const name = String(b.name || "").trim();
-      const phone = String(b.phone || "").trim();
+      if (b.website_hp) return sendJson(res, 200, { ok: true });
+      const name = String(b.name || "").trim().slice(0, 120);
+      const phone = String(b.phone || "").trim().slice(0, 40);
       if (!name || !phone) return sendJson(res, 400, { ok: false, error: "الاسم ورقم الهاتف مطلوبان" });
 
+      const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+      const rawIp = forwarded || (req.socket && req.socket.remoteAddress) || "local";
+      const ipHash = crypto.createHash("sha256").update(rawIp + ":elbatoul_rl").digest("hex").slice(0, 24);
+      const sinceIso = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      const rlRow = db.prepare("SELECT COUNT(*) AS cnt FROM leads WHERE ip_hash = ? AND created_at >= ?").get(ipHash, sinceIso);
+      if (Number((rlRow && rlRow.cnt) || 0) >= 5) {
+        return sendJson(res, 429, { ok: false, error: "تم إرسال عدة طلبات متتالية، يرجى الانتظار قليلاً أو التواصل معنا هاتفياً" });
+      }
+
+      const channel = ["whatsapp", "gmail", "direct"].includes(b.channel) ? b.channel : "whatsapp";
       db.prepare(`
-        INSERT INTO leads (name, phone, division, location, notes, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'new', ?)
+        INSERT INTO leads (name, phone, email, division, location, notes, admin_note, channel, status, ip_hash, updated_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, '', ?, 'new', ?, '', ?)
       `).run(
         name,
         phone,
-        String(b.division || "").trim(),
-        String(b.location || "").trim(),
-        String(b.notes || "").trim(),
+        String(b.email || "").trim().slice(0, 120),
+        String(b.division || "").trim().slice(0, 120),
+        String(b.location || "").trim().slice(0, 160),
+        String(b.notes || "").trim().slice(0, 2000),
+        channel,
+        ipHash,
         new Date().toISOString()
       );
       return sendJson(res, 200, { ok: true });
@@ -601,14 +1048,147 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/leads/status" && req.method === "POST") {
-      if (!isAuthorized(req)) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
       const b = await readJson(req);
+      const id = Number(b.id);
+      if (!id) return sendJson(res, 400, { ok: false, error: "معرف الرسالة غير صالح" });
       if (b.action === "delete") {
-        db.prepare("DELETE FROM leads WHERE id = ?").run(Number(b.id));
+        db.prepare("DELETE FROM leads WHERE id = ?").run(id);
+        logActivity(session, "lead_delete", "حذف رسالة العميل #" + id);
       } else {
-        db.prepare("UPDATE leads SET status = ? WHERE id = ?").run(String(b.status || "contacted"), Number(b.id));
+        const curRow = db.prepare("SELECT status, admin_note FROM leads WHERE id = ?").get(id);
+        if (!curRow) return sendJson(res, 404, { ok: false, error: "الرسالة غير موجودة" });
+        const allowedStatuses = ["new", "contacted", "inspection", "contracted"];
+        const nextStatus = b.status !== undefined && allowedStatuses.includes(String(b.status))
+          ? String(b.status)
+          : (curRow.status || "new");
+        const nextNote = b.adminNote !== undefined
+          ? String(b.adminNote || "").trim().slice(0, 1000)
+          : (curRow.admin_note || "");
+        db.prepare("UPDATE leads SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?")
+          .run(nextStatus, nextNote, new Date().toISOString(), id);
+        logActivity(session, "lead_update", "تحديث متابعة طلب العميل #" + id);
       }
       return sendJson(res, 200, { ok: true });
+    }
+
+    // 7. Superadmin System Info, Orphan Cleanup, Activity Log & Hot SQLite Backup
+    if (pathname === "/api/system" && req.method === "GET") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      if (session.role !== "superadmin") return sendJson(res, 403, { ok: false, error: "هذا القسم مخصص للأدمن الرئيسي فقط" });
+
+      const activeSet = getReferencedUploadFiles();
+      let uploadsBytes = 0;
+      let imageCount = 0;
+      let videoCount = 0;
+      let orphanCount = 0;
+      let orphanBytes = 0;
+
+      if (fs.existsSync(UPLOADS_DIR)) {
+        for (const name of fs.readdirSync(UPLOADS_DIR)) {
+          const fp = path.join(UPLOADS_DIR, name);
+          let st;
+          try { st = fs.statSync(fp); } catch (_) { continue; }
+          if (!st.isFile()) continue;
+          const ext = path.extname(name).toLowerCase();
+          uploadsBytes += st.size;
+          if (IMG_EXT.has(ext)) imageCount++;
+          else if (VID_EXT.has(ext)) videoCount++;
+          if (!activeSet.has(name)) {
+            orphanCount++;
+            orphanBytes += st.size;
+          }
+        }
+      }
+
+      let dbBytes = 0;
+      for (const dbp of [DB_PATH, DB_PATH + "-wal"]) {
+        try { if (fs.existsSync(dbp)) dbBytes += fs.statSync(dbp).size; } catch (_) {}
+      }
+
+      const logs = db.prepare("SELECT * FROM activity_log ORDER BY id DESC LIMIT 60").all();
+      return sendJson(res, 200, {
+        ok: true,
+        storage: {
+          totalBytes: dbBytes + uploadsBytes,
+          dbBytes,
+          uploadsBytes,
+          imageCount,
+          videoCount,
+          orphanCount,
+          orphanBytes
+        },
+        logs
+      });
+    }
+
+    if (pathname === "/api/system" && req.method === "POST") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      if (session.role !== "superadmin") return sendJson(res, 403, { ok: false, error: "هذا القسم مخصص للأدمن الرئيسي فقط" });
+      const body = await readJson(req);
+      if (body.action === "clean_orphans") {
+        const activeSet = getReferencedUploadFiles();
+        const force = Boolean(body.force);
+        const nowMs = Date.now();
+        let deletedCount = 0;
+        let freedBytes = 0;
+        if (fs.existsSync(UPLOADS_DIR)) {
+          for (const name of fs.readdirSync(UPLOADS_DIR)) {
+            if (activeSet.has(name)) continue;
+            const fp = path.join(UPLOADS_DIR, name);
+            let st;
+            try { st = fs.statSync(fp); } catch (_) { continue; }
+            if (!st.isFile()) continue;
+            if (!force && (nowMs - st.mtimeMs) < 60000) continue;
+            try {
+              fs.unlinkSync(fp);
+              deletedCount++;
+              freedBytes += st.size;
+            } catch (_) {}
+          }
+        }
+        logActivity(session, "storage_clean", "تنظيف الملفات غير المستخدمة (" + deletedCount + " ملف)");
+        return sendJson(res, 200, { ok: true, deletedCount, freedBytes });
+      }
+      return sendJson(res, 400, { ok: false, error: "عملية غير معروفة" });
+    }
+
+    if (pathname === "/api/backup" && req.method === "GET") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      if (session.role !== "superadmin") return sendJson(res, 403, { ok: false, error: "هذا القسم مخصص للأدمن الرئيسي فقط" });
+
+      logActivity(session, "backup_download", "تحميل نسخة احتياطية لقاعدة البيانات");
+      const snapPath = path.join(STORAGE_DIR, "backup-" + Date.now() + "-" + crypto.randomBytes(2).toString("hex") + ".sqlite");
+      let usedSnap = false;
+      try {
+        db.exec("VACUUM INTO '" + snapPath.replace(/'/g, "''") + "'");
+        usedSnap = fs.existsSync(snapPath);
+      } catch (e) {
+        console.error("VACUUM INTO fallback:", e.message);
+      }
+
+      let dataBuf;
+      if (usedSnap) {
+        dataBuf = fs.readFileSync(snapPath);
+        try { fs.unlinkSync(snapPath); } catch (_) {}
+      } else {
+        try { db.exec("PRAGMA wal_checkpoint(PASSIVE)"); } catch (_) {}
+        dataBuf = fs.readFileSync(DB_PATH);
+      }
+
+      const dStamp = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, Object.assign({
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="elbatoul-backup-${dStamp}.sqlite"`,
+        "Content-Length": dataBuf.length,
+        "Cache-Control": "no-store"
+      }, CORS_HEADERS));
+      res.end(dataBuf);
+      return;
     }
   } catch (err) {
     console.error("API Error:", err);

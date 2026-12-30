@@ -9,6 +9,21 @@
   "use strict";
 
   let DATA = window.ELBATOUL_DATA || null;
+  const API_BASE = window.location.protocol.startsWith("http") ? "" : "http://localhost:3000";
+  function apiUrl(p) { return API_BASE + p; }
+  async function fetchApiJson(p, ms) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 1600) : null;
+    try {
+      const r = await fetch(apiUrl(p), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
   const DEFAULT_ABOUT = {
     foundedYear: "2015",
@@ -25,6 +40,8 @@
     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80"
   };
 
+  const PROJECTS_PAGE_STEP = 9;
+
   const state = {
     lang: (function () {
       try {
@@ -39,6 +56,7 @@
     heroTimer: null,
     projCat: "all",
     projQuery: "",
+    projLimit: PROJECTS_PAGE_STEP,
     activeDivId: null,
     activeProj: null,
     pmMode: "photos",
@@ -61,7 +79,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function normalizeUrl(u) {
@@ -107,8 +126,7 @@
     const divisions = Array.isArray(DATA.divisions) ? DATA.divisions : [];
 
     const completedInSite = projects.filter(function (p) { return p && p.completed !== false; }).length;
-    const offset = Number(b.previousProjectsOffset != null ? b.previousProjectsOffset : 0) || 0;
-    const totalExecuted = completedInSite + Math.max(0, offset);
+    const totalExecuted = completedInSite;
 
     const rawClients = String(b.happyClientsCount != null ? b.happyClientsCount : "573").trim();
     const clientsNum = parseInt(rawClients.replace(/[^\d]/g, ""), 10) || 0;
@@ -116,15 +134,17 @@
 
     const fYear = parseInt(String(ab.foundedYear || "2015").replace(/[^\d]/g, ""), 10) || 2015;
     let yearsNum = parseInt(String(b.yearsExperience || "11").replace(/[^\d]/g, ""), 10) || 11;
-    if (b.autoYearsFromFounding !== false && fYear >= 1950 && fYear <= new Date().getFullYear()) {
+    if (fYear >= 1950 && fYear <= new Date().getFullYear()) {
       yearsNum = Math.max(1, new Date().getFullYear() - fYear);
     }
+
+    const divsOverride = divisions.length;
 
     return {
       foundedYear: ab.foundedYear || "2015",
       yearsNum: yearsNum,
       executedNum: totalExecuted,
-      divisionsNum: divisions.length,
+      divisionsNum: divsOverride,
       clientsNum: clientsNum,
       clientsPlus: clientsPlus
     };
@@ -168,10 +188,13 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       const key = el.getAttribute("data-i18n");
       let val = t(key);
-      if (key === "nav.divisions") val = isAr() ? "الأقسام" : "Divisions";
-      else if (key === "nav.projects") val = isAr() ? "المشاريع المنفذة" : "Executed Projects";
+      if (key === "nav.home") val = isAr() ? "الرئيسية" : "Home";
+      else if (key === "nav.projects") val = isAr() ? "المشاريع" : "Projects";
+      else if (key === "nav.services") val = isAr() ? "خدماتنا" : "Services";
+      else if (key === "nav.divisions") val = isAr() ? "الأقسام المتخصصة" : "Specialized Divisions";
       else if (key === "nav.showroom") val = isAr() ? "تواصل معنا" : "Contact Us";
-      else if (key === "nav.about" && !val) val = isAr() ? "عن الشركة" : "About Us";
+      else if (key === "nav.about") val = isAr() ? "عن الشركة" : "About Us";
+      else if (key === "contact.formEmail") val = isAr() ? "البريد الإلكتروني (اختياري)" : "Email Address (Optional)";
       if (val) el.textContent = val;
     });
 
@@ -196,7 +219,42 @@
 
   /* ================= 1. HERO SLIDER & OVERLAPPING STATS ================= */
   function getHeroSlides() {
+    if (Array.isArray(DATA.heroSlides) && DATA.heroSlides.length > 0) {
+      return DATA.heroSlides
+        .filter(function (s) { return s && (s.image || s.cover); })
+        .slice(0, 6)
+        .map(function (s, idx) {
+          return {
+            cover: s.image || s.cover || "",
+            titleAr: s.titleAr || (DATA.brand && DATA.brand.nameAr) || "البتول لأعمال الألوميتال",
+            titleEn: s.titleEn || (DATA.brand && DATA.brand.nameEn) || "El-Batoul",
+            num: String(idx + 1).padStart(2, "0")
+          };
+        });
+    }
     return (DATA.divisions || []).slice(0, 5);
+  }
+
+  function formatSingleDate(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "";
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return raw;
+    try {
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return dt.toLocaleDateString(isAr() ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" });
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  function formatProjectTimeline(startDate, endDate) {
+    const s = formatSingleDate(startDate);
+    const e = formatSingleDate(endDate);
+    if (s && e) return isAr() ? ("من " + s + " إلى " + e) : (s + " – " + e);
+    if (s) return isAr() ? ("تاريخ البدء: " + s) : ("Started: " + s);
+    if (e) return isAr() ? ("تاريخ الانتهاء: " + e) : ("Completed: " + e);
+    return "";
   }
 
   function renderHeroAndStats() {
@@ -229,7 +287,7 @@
       .join("");
 
     const statsItems = [
-      { n: m.executedNum, p: "+", lbl: isAr() ? "مشروع منفذ" : "Executed Projects" },
+      { n: m.executedNum, p: "", lbl: isAr() ? "مشروع منفذ" : "Executed Projects" },
       { n: m.clientsNum, p: m.clientsPlus ? "+" : "", lbl: isAr() ? "عميل يثق بنا" : "Trusted Clients" },
       { n: m.divisionsNum, p: "", lbl: isAr() ? "قسم متخصص" : "Specialized Divisions" },
       { n: m.yearsNum, p: "+", lbl: isAr() ? "عاماً من الخبرة" : "Years of Experience" }
@@ -272,13 +330,31 @@
     }, 5800);
   }
 
-  /* ================= SOFT MOVING RIBBON ================= */
+  /* ================= SOFT MOVING RIBBON (PARTNERS / COMPANIES / PROJECTS) ================= */
   function renderRibbon() {
-    const list = DATA.divisions || [];
-    const doubled = list.concat(list);
+    const source = Array.isArray(DATA.marqueeItems) && DATA.marqueeItems.length > 0
+      ? DATA.marqueeItems
+      : (DATA.divisions || []);
+    const labels = source
+      .map(function (item) {
+        if (!item) return "";
+        if (typeof item === "string") return item.trim();
+        return isAr()
+          ? String(item.textAr || item.titleAr || "").trim()
+          : String(item.textEn || item.textAr || item.titleEn || item.titleAr || "").trim();
+      })
+      .filter(Boolean);
+    if (!labels.length) {
+      document.getElementById("ribbon-track").innerHTML = "";
+      return;
+    }
+    let repeated = labels.slice();
+    while (repeated.length < 10) {
+      repeated = repeated.concat(labels);
+    }
+    const doubled = repeated.concat(repeated);
     document.getElementById("ribbon-track").innerHTML = doubled
-      .map(function (d) {
-        const title = isAr() ? d.titleAr : d.titleEn;
+      .map(function (title) {
         return '<span class="ribbon-item">' + esc(title) + '</span><span class="ribbon-dot"></span>';
       })
       .join("");
@@ -464,26 +540,32 @@
 
     const grid = document.getElementById("projects-grid");
     const empty = document.getElementById("projects-empty");
+    const moreWrap = document.getElementById("projects-more-wrap");
+    const moreBtn = document.getElementById("projects-load-more-btn");
     if (!filtered.length) {
       grid.innerHTML = "";
       empty.textContent = t("projects.emptyMsg");
       empty.classList.remove("hidden");
+      if (moreWrap) moreWrap.classList.add("hidden");
       return;
     }
     empty.classList.add("hidden");
+
+    const visible = filtered.slice(0, state.projLimit);
 
     const openTxt = isAr() ? "مشاهدة المشروع" : "View Project";
     const photosTxt = isAr() ? "صور" : "Photos";
     const videoTxt = isAr() ? "فيديو" : "Video";
     const arrowSvg = '<svg class="dir-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
-    grid.innerHTML = filtered
+    grid.innerHTML = visible
       .map(function (p, i) {
         const imgs = getSafeImages(p);
         const hasVid = Boolean(p.video && String(p.video).trim());
         const title = isAr() ? p.titleAr : p.titleEn;
         const loc = isAr() ? p.locationAr : p.locationEn;
         const scope = isAr() ? p.divisionsAr : p.divisionsEn;
+        const timeline = formatProjectTimeline(p.startDate, p.endDate);
         const badge = imgs.length + " " + photosTxt + (hasVid ? " • " + videoTxt : "");
 
         return (
@@ -494,6 +576,7 @@
             "</div>" +
             '<div class="project-body">' +
               '<span class="project-loc">' + esc(loc) + "</span>" +
+              (timeline ? '<span class="project-dates">' + esc(timeline) + "</span>" : "") +
               "<h3>" + esc(title) + "</h3>" +
               '<p class="project-scope">' + esc(scope) + "</p>" +
               '<div class="project-link"><span>' + esc(openTxt) + "</span>" + arrowSvg + "</div>" +
@@ -502,16 +585,36 @@
         );
       })
       .join("");
+
+    if (moreWrap && moreBtn) {
+      if (filtered.length > visible.length) {
+        const rem = filtered.length - visible.length;
+        moreBtn.dataset.mode = "more";
+        moreBtn.textContent = isAr()
+          ? ("عرض المزيد من المشاريع (متبقي " + rem + " من " + filtered.length + ")")
+          : ("Load More Projects (" + rem + " of " + filtered.length + " remaining)");
+        moreWrap.classList.remove("hidden");
+      } else if (filtered.length > PROJECTS_PAGE_STEP) {
+        moreBtn.dataset.mode = "less";
+        moreBtn.textContent = isAr()
+          ? "عرض عدد أقل من المشاريع"
+          : "Show Fewer Projects";
+        moreWrap.classList.remove("hidden");
+      } else {
+        moreWrap.classList.add("hidden");
+      }
+    }
   }
 
-  function buildVideoEmbed(url) {
+  function buildVideoEmbed(url, posterUrl) {
     const raw = String(url || "").trim();
     if (!raw) return "";
     const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if (yt) {
       return '<iframe src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
     }
-    return '<video controls autoplay playsinline preload="metadata"><source src="' + esc(raw) + '" /></video>';
+    const posterAttr = posterUrl ? ' poster="' + esc(posterUrl) + '"' : "";
+    return '<video controls autoplay playsinline preload="metadata"' + posterAttr + '><source src="' + esc(raw) + '" /></video>';
   }
 
   function updateProjectModal() {
@@ -546,7 +649,7 @@
       thumbs.classList.add("hidden");
       stageV.classList.remove("hidden");
       document.getElementById("pm-counter").textContent = "1 / 1";
-      stageV.innerHTML = buildVideoEmbed(p.video);
+      stageV.innerHTML = buildVideoEmbed(p.video, imgs[0]);
     } else {
       stageV.innerHTML = "";
       stageV.classList.add("hidden");
@@ -584,6 +687,17 @@
     document.getElementById("pm-title").textContent = isAr() ? p.titleAr : p.titleEn;
     document.getElementById("pm-loc").textContent = isAr() ? p.locationAr : p.locationEn;
     document.getElementById("pm-divs").textContent = isAr() ? p.divisionsAr : p.divisionsEn;
+    const timeline = formatProjectTimeline(p.startDate, p.endDate);
+    const datesWrap = document.getElementById("pm-dates-wrap");
+    if (datesWrap) {
+      if (timeline) {
+        datesWrap.classList.remove("hidden");
+        document.getElementById("pm-dates-label").textContent = isAr() ? "فترة تنفيذ المشروع" : "Project Timeline";
+        document.getElementById("pm-dates").textContent = timeline;
+      } else {
+        datesWrap.classList.add("hidden");
+      }
+    }
     document.getElementById("pm-desc").textContent = isAr() ? p.descAr : p.descEn;
 
     updateProjectModal();
@@ -599,15 +713,27 @@
   }
 
   /* ================= 6. SHOWROOM + UNIFIED LUXURY CONTACT FOOTER ================= */
-  function resolveMapEmbed(rawInput) {
+  function extractMapEmbedFromUrl(rawInput) {
     const raw = String(rawInput || "").trim();
     if (!raw) return "";
     const ifr = raw.match(/src=["']([^"']+)["']/i);
     if (ifr) return ifr[1];
     if (raw.indexOf("/maps/embed") !== -1 || raw.indexOf("output=embed") !== -1) return raw;
+    const pin3d = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    if (pin3d) return "https://maps.google.com/maps?q=" + pin3d[1] + "," + pin3d[2] + "&z=16&output=embed";
+    const atCoord = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (atCoord) return "https://maps.google.com/maps?q=" + atCoord[1] + "," + atCoord[2] + "&z=16&output=embed";
+    const qCoord = raw.match(/[?&](?:q|ll|query|center)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i);
+    if (qCoord) return "https://maps.google.com/maps?q=" + qCoord[1] + "," + qCoord[2] + "&z=16&output=embed";
     const coord = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
     if (coord) return "https://maps.google.com/maps?q=" + coord[1] + "," + coord[2] + "&z=16&output=embed";
-    return raw;
+    const place = raw.match(/\/maps\/place\/([^/?#]+)/i);
+    if (place) return "https://maps.google.com/maps?q=" + place[1] + "&z=16&output=embed";
+    return "";
+  }
+
+  function resolveMapEmbed(directUrl, fallbackEmbed) {
+    return extractMapEmbedFromUrl(directUrl) || extractMapEmbedFromUrl(fallbackEmbed) || String(fallbackEmbed || "").trim();
   }
 
   function renderShowroomAndFooter() {
@@ -625,7 +751,7 @@
 
     document.getElementById("showroom-map-btn").href = normalizeUrl(c.mapDirectUrl || "https://maps.google.com");
     const mapIframe = document.getElementById("showroom-map-iframe");
-    const embedSrc = resolveMapEmbed(c.mapEmbedUrl);
+    const embedSrc = resolveMapEmbed(c.mapDirectUrl, c.mapEmbedUrl);
     if (embedSrc && mapIframe.getAttribute("src") !== embedSrc) {
       mapIframe.setAttribute("src", embedSrc);
     }
@@ -758,19 +884,27 @@
   }
 
   /* ================= RENDER ALL ================= */
+  function safeRun(fn, label) {
+    try {
+      fn();
+    } catch (err) {
+      console.error("El-Batoul render error [" + label + "]:", err);
+    }
+  }
+
   function renderAll() {
     if (!DATA) return;
-    applyStaticLabels();
-    renderHeroAndStats();
-    renderRibbon();
-    renderAbout();
-    renderDivisions();
-    renderServices();
-    renderProjects();
-    renderShowroomAndFooter();
+    safeRun(applyStaticLabels, "labels");
+    safeRun(renderHeroAndStats, "hero");
+    safeRun(renderRibbon, "ribbon");
+    safeRun(renderAbout, "about");
+    safeRun(renderDivisions, "divisions");
+    safeRun(renderServices, "services");
+    safeRun(renderProjects, "projects");
+    safeRun(renderShowroomAndFooter, "footer");
 
     if (!document.getElementById("division-modal").classList.contains("hidden") && state.activeDivId) {
-      openDivisionAlbum(state.activeDivId);
+      safeRun(function () { openDivisionAlbum(state.activeDivId); }, "division-modal");
     }
   }
 
@@ -854,12 +988,28 @@
       const tab = e.target.closest("[data-pcat]");
       if (!tab) return;
       state.projCat = tab.getAttribute("data-pcat");
+      state.projLimit = PROJECTS_PAGE_STEP;
       renderProjects();
     });
     document.getElementById("project-search").addEventListener("input", function (e) {
       state.projQuery = e.target.value;
+      state.projLimit = PROJECTS_PAGE_STEP;
       renderProjects();
     });
+    const loadMoreBtn = document.getElementById("projects-load-more-btn");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", function () {
+        if (loadMoreBtn.dataset.mode === "less") {
+          state.projLimit = PROJECTS_PAGE_STEP;
+          renderProjects();
+          const sec = document.getElementById("projects");
+          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth" });
+        } else {
+          state.projLimit += PROJECTS_PAGE_STEP;
+          renderProjects();
+        }
+      });
+    }
     document.getElementById("projects-grid").addEventListener("click", function (e) {
       const card = e.target.closest("[data-proj-id]");
       if (card) openProjectModal(card.getAttribute("data-proj-id"));
@@ -921,28 +1071,80 @@
       }
     });
 
-    // Quote Form
-    function buildQuoteMsg() {
-      const name = document.getElementById("inq-name").value.trim() || "-";
-      const phone = document.getElementById("inq-phone").value.trim() || "-";
+    // Quote / Contact Form -> Always Saves into Admin Inbox (WhatsApp or Gmail)
+    function getInquiryPayload(channel) {
+      const name = document.getElementById("inq-name").value.trim();
+      const phone = document.getElementById("inq-phone").value.trim();
+      const emailEl = document.getElementById("inq-email");
+      const email = emailEl ? emailEl.value.trim() : "";
       const divId = document.getElementById("inq-division").value;
       const divObj = (DATA.divisions || []).find(function (x) { return x.id === divId; });
-      const divName = divObj ? (isAr() ? divObj.titleAr : divObj.titleEn) : "-";
-      const loc = document.getElementById("inq-location").value.trim() || "-";
-      const notes = document.getElementById("inq-notes").value.trim() || "-";
-      return isAr()
-        ? ["مرحباً شركة البتول، طلب معاينة / مقايسة:", "• الاسم: " + name, "• الموبايل: " + phone, "• القسم: " + divName, "• المنطقة: " + loc, "• التفاصيل: " + notes].join("\n")
-        : ["Hello El-Batoul, Site Survey / Quote Request:", "• Name: " + name, "• Phone: " + phone, "• Division: " + divName, "• Location: " + loc, "• Details: " + notes].join("\n");
+      const division = divObj ? (isAr() ? divObj.titleAr : divObj.titleEn) : "";
+      const location = document.getElementById("inq-location").value.trim();
+      const notes = document.getElementById("inq-notes").value.trim();
+      return { name: name, phone: phone, email: email, division: division, location: location, notes: notes, channel: channel || "whatsapp" };
     }
 
-    document.getElementById("inquiry-form").addEventListener("submit", function (e) {
+    function buildQuoteMsg() {
+      const d = getInquiryPayload();
+      return isAr()
+        ? ["مرحباً شركة البتول، طلب معاينة / تواصل:", "• الاسم: " + (d.name || "-"), "• الموبايل: " + (d.phone || "-"), d.email ? "• البريد: " + d.email : "", "• القسم: " + (d.division || "-"), "• المنطقة: " + (d.location || "-"), "• التفاصيل: " + (d.notes || "-")].filter(Boolean).join("\n")
+        : ["Hello El-Batoul, Inquiry / Agreement Request:", "• Name: " + (d.name || "-"), "• Phone: " + (d.phone || "-"), d.email ? "• Email: " + d.email : "", "• Division: " + (d.division || "-"), "• Location: " + (d.location || "-"), "• Details: " + (d.notes || "-")].filter(Boolean).join("\n");
+    }
+
+    function showInquiryFeedback(text) {
+      const fb = document.getElementById("inq-feedback");
+      if (!fb) return;
+      fb.textContent = text;
+      fb.classList.remove("hidden");
+      clearTimeout(showInquiryFeedback._t);
+      showInquiryFeedback._t = setTimeout(function () { fb.classList.add("hidden"); }, 5500);
+    }
+
+    async function recordLeadInInbox(channel) {
+      const payload = getInquiryPayload(channel);
+      if (!payload.name || !payload.phone) return;
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 1800) : null;
+        const res = await fetch(apiUrl("/api/leads"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          showInquiryFeedback(
+            isAr()
+              ? "✓ تم تسجيل رسالتك بنجاح في صندوق رسائل الشركة (Inbox)"
+              : "✓ Your request has been saved to our Inbox successfully"
+          );
+          try {
+            if ("BroadcastChannel" in window) {
+              const bc = new BroadcastChannel("elbatoul_live_sync");
+              bc.postMessage({ type: "NEW_LEAD", ts: Date.now() });
+              bc.close();
+            }
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("inquiry-form").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!e.currentTarget.reportValidity()) return;
+      await recordLeadInInbox("whatsapp");
       const wa = cleanWa((DATA.contact && (DATA.contact.whatsapp || DATA.contact.mobile1)) || "");
       if (!wa) return;
       window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(buildQuoteMsg()), "_blank", "noopener,noreferrer");
     });
 
-    document.getElementById("inq-mail-btn").addEventListener("click", function () {
+    document.getElementById("inq-mail-btn").addEventListener("click", async function () {
+      const form = document.getElementById("inquiry-form");
+      if (!form.reportValidity()) return;
+      await recordLeadInInbox("gmail");
       const mail = (DATA.contact && DATA.contact.gmail) ? DATA.contact.gmail.trim() : "";
       if (!mail) return;
       const subj = isAr() ? "طلب مقايسة ومعاينة — موقع البتول" : "Quotation Request — El-Batoul";
@@ -957,34 +1159,26 @@
           DATA = ev.data.data;
           renderAll();
           observeReveals();
-        } else if (window.location.protocol.startsWith("http")) {
-          fetch("/api/data", { cache: "no-store" })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (out) {
-              if (out && out.ok && out.data) {
-                DATA = out.data;
-                renderAll();
-                observeReveals();
-              }
-            })
-            .catch(function () {});
-        }
-      };
-    }
-
-    document.addEventListener("visibilitychange", async function () {
-      if (document.visibilityState === "visible" && window.location.protocol.startsWith("http")) {
-        try {
-          const res = await fetch("/api/data", { cache: "no-store" });
-          if (res.ok) {
-            const out = await res.json();
+        } else {
+          fetchApiJson("/api/data", 1800).then(function (out) {
             if (out && out.ok && out.data) {
               DATA = out.data;
               renderAll();
               observeReveals();
             }
-          }
-        } catch (_) {}
+          });
+        }
+      };
+    }
+
+    document.addEventListener("visibilitychange", async function () {
+      if (document.visibilityState === "visible") {
+        const out = await fetchApiJson("/api/data", 1800);
+        if (out && out.ok && out.data) {
+          DATA = out.data;
+          renderAll();
+          observeReveals();
+        }
       }
     });
   }
@@ -995,41 +1189,58 @@
       items.forEach(function (el) { el.classList.add("is-visible"); });
       return;
     }
-    const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("is-visible");
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.06, rootMargin: "50px 0px" });
-    items.forEach(function (el) { io.observe(el); });
+    try {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-visible");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.04, rootMargin: "80px 0px" });
+      items.forEach(function (el) { io.observe(el); });
+    } catch (_) {
+      items.forEach(function (el) { el.classList.add("is-visible"); });
+    }
 
-    const navLinks = document.querySelectorAll("#desktop-nav .nav-item");
-    const secIo = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          const id = "#" + en.target.id;
-          navLinks.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === id); });
-        }
+    setTimeout(function () {
+      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+      document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 120) el.classList.add("is-visible");
       });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    document.querySelectorAll("main section[id]").forEach(function (s) { secIo.observe(s); });
+    }, 900);
+
+    try {
+      const navLinks = document.querySelectorAll("#desktop-nav .nav-item");
+      const secIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            const id = "#" + en.target.id;
+            navLinks.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === id); });
+          }
+        });
+      }, { rootMargin: "-35% 0px -55% 0px" });
+      document.querySelectorAll("main section[id]").forEach(function (s) { secIo.observe(s); });
+    } catch (_) {}
   }
 
   async function init() {
-    try {
-      if (window.location.protocol.startsWith("http")) {
-        const res = await fetch("/api/data", { cache: "no-store" });
-        if (res.ok) {
-          const out = await res.json();
-          if (out && out.ok && out.data) DATA = out.data;
-        }
-      } else {
+    const out = await fetchApiJson("/api/data", window.location.protocol.startsWith("http") ? 5000 : 1600);
+    if (out && out.ok && out.data) {
+      DATA = out.data;
+    } else if (!window.location.protocol.startsWith("http")) {
+      try {
         const draft = localStorage.getItem("elbatoul_cms_local");
-        if (draft) DATA = JSON.parse(draft);
-      }
-    } catch (_) {}
+        if (draft) {
+          const parsed = JSON.parse(draft);
+          const base = window.ELBATOUL_DATA || {};
+          DATA = Object.assign({}, base, parsed, {
+            ui: Object.assign({}, base.ui || {}, (parsed && parsed.ui) || {})
+          });
+        }
+      } catch (_) {}
+    }
 
     document.getElementById("year-num").textContent = String(new Date().getFullYear());
     renderAll();

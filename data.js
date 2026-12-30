@@ -7,7 +7,7 @@ window.ELBATOUL_DATA = {
     "sloganEn": "Architectural Aluminum, Glazing & Smart Pergola Engineering",
     "yearsExperience": "11+",
     "autoYearsFromFounding": true,
-    "previousProjectsOffset": 90,
+    "previousProjectsOffset": 0,
     "happyClientsCount": "573",
     "clientsPlus": true,
     "divisionsCount": "12"
@@ -48,11 +48,11 @@ window.ELBATOUL_DATA = {
     "ar": {
       "nav": {
         "home": "الرئيسية",
-        "about": "عن الشركة",
-        "divisions": "الأقسام",
+        "projects": "المشاريع",
         "services": "خدماتنا",
-        "projects": "المشاريع المنفذة",
-        "showroom": "تواصل معنا"
+        "divisions": "الأقسام المتخصصة",
+        "showroom": "تواصل معنا",
+        "about": "عن الشركة"
       },
       "aboutSection": {
         "eyebrow": "تعريف الشركة ونشأتها",
@@ -138,11 +138,11 @@ window.ELBATOUL_DATA = {
     "en": {
       "nav": {
         "home": "Home",
-        "about": "About Us",
-        "divisions": "Divisions",
+        "projects": "Projects",
         "services": "Services",
-        "projects": "Executed Projects",
-        "showroom": "Contact Us"
+        "divisions": "Specialized Divisions",
+        "showroom": "Contact Us",
+        "about": "About Us"
       },
       "aboutSection": {
         "eyebrow": "COMPANY PROFILE & HERITAGE",
@@ -870,6 +870,144 @@ window.ELBATOUL_DATA = {
         "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80",
         "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80",
         "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-07",
+      "titleAr": "مركز النيل الطبي التخصصي — المعادي",
+      "titleEn": "Nile Specialist Medical Center — Maadi",
+      "locationAr": "المعادي — القاهرة",
+      "locationEn": "Maadi — Cairo",
+      "category": "institutional",
+      "sectorAr": "مستشفيات ومراكز طبية",
+      "sectorEn": "Hospitals & Medical Centers",
+      "divisionsAr": "واجهات كيرتن وول عازلة للصوت • قواطيع زجاج سيكوريت • أبواب أوتوماتيك",
+      "divisionsEn": "Acoustic Curtain Walls • Securit Glass Partitions • Automatic Doors",
+      "descAr": "تجهيز واجهات المبنى الطبي بقطاعات ألومنيوم حرارية وزجاج دبل جلاس عازل للصوت والحرارة مع قواطيع داخلية صحية وأبواب سنسور أوتوماتيكية.",
+      "descEn": "Acoustic and thermal curtain wall glazing paired with hygienic interior tempered glass partitions and automatic sensor sliding doors.",
+      "startDate": "2025-02-10",
+      "endDate": "2025-06-20",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-08",
+      "titleAr": "منتجع وفندق لازوردي باي — العين السخنة",
+      "titleEn": "Lazorde Bay Resort & Hotel — Ain Sokhna",
+      "locationAr": "العين السخنة — السويس",
+      "locationEn": "Ain Sokhna — Suez",
+      "category": "coastal",
+      "sectorAr": "فنادق ومنتجعات ساحلية",
+      "sectorEn": "Hotels & Coastal Resorts",
+      "divisionsAr": "برجولات لوفر بيوكليماتيك • هاندريل زجاجي بحري • شبابيك UPVC",
+      "divisionsEn": "Bioclimatic Louver Pergolas • Marine Glass Railings • UPVC Windows",
+      "descAr": "تنفيذ مساحات التظليل الذكي حول حمامات السباحة والشاطئ باستخدام برجولات اللوفر المقاومة للرطوبة وهاندريل سيكوريت بإطلالة بانورامية.",
+      "descEn": "Turnkey poolside bioclimatic shading pergolas and salt-resistant panoramic tempered glass balustrades facing the Red Sea.",
+      "startDate": "2025-01-05",
+      "endDate": "2025-05-15",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-09",
+      "titleAr": "فيلا سيلفر أوك الخاصة — الشيخ زايد",
+      "titleEn": "Silver Oak Private Villa — Sheikh Zayed",
+      "locationAr": "الشيخ زايد — الجيزة",
+      "locationEn": "Sheikh Zayed — Giza",
+      "category": "residential",
+      "sectorAr": "فلل سكنية فاخرة",
+      "sectorEn": "Luxury Private Villas",
+      "divisionsAr": "زجاج فولدينج وسلايدينج • مطابخ ألوميتال • كبائن شاور فريمليس",
+      "divisionsEn": "Folding & Sliding Glass • Aluminum Kitchens • Frameless Showers",
+      "descAr": "أعمال الألوميتال المعماري الكاملة للفيلا بقطاعات سميكة عازلة للأتربة والحرارة، مع أبواب فولدينج تفتح بالكامل على الحديقة الخاصة.",
+      "descEn": "Full villa architectural aluminum package with heavy-duty weather seals and panoramic folding glass walls opening onto the garden.",
+      "startDate": "2024-11-12",
+      "endDate": "2025-03-02",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-10",
+      "titleAr": "المقر الإداري لشركة كابيتال جروب — العاصمة الإدارية",
+      "titleEn": "Capital Group Headquarters — New Capital",
+      "locationAr": "حي المال والأعمال — العاصمة الإدارية",
+      "locationEn": "Financial District — New Capital",
+      "category": "commercial",
+      "sectorAr": "مقار إدارية وشركات",
+      "sectorEn": "Corporate Headquarters",
+      "divisionsAr": "كيرتن وول استراكشرال • قواطيع مكاتب دبل جلاس • تجاليد كلادينج",
+      "divisionsEn": "Structural Curtain Walls • Double-Glazed Partitions • ACP Cladding",
+      "descAr": "تصميم وتصنيع واجهات استراكشرال عالية الارتفاع مع قواطيع إدارية دبل جلاس مدمج بها ستائر داخلية للخصوصية وعزل الصوت.",
+      "descEn": "High-rise structural glazing facade combined with acoustic double-glazed office partitions featuring integrated privacy blinds.",
+      "startDate": "2025-03-01",
+      "endDate": "2025-08-18",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-11",
+      "titleAr": "برجولات وحدائق فيلا مدينتي — القاهرة الجديدة",
+      "titleEn": "Madinaty Garden Villa Pergolas — New Cairo",
+      "locationAr": "مدينتي — القاهرة الجديدة",
+      "locationEn": "Madinaty — New Cairo",
+      "category": "residential",
+      "sectorAr": "برجولات وتظليل خارجي",
+      "sectorEn": "Outdoor Shading & Pergolas",
+      "divisionsAr": "برجولات بيوكليماتيك بإضاءة LED • حوائط جيليوتين • زجاج سيكوريت",
+      "divisionsEn": "LED Bioclimatic Pergolas • Guillotine Walls • Securit Glass",
+      "descAr": "تحويل التراس الخارجي لغرفة معيشة فاخرة صالحة طوال العام عبر برجولة متحركة كهربائياً محاطة بحوائط زجاجية جيليوتين بالريموت.",
+      "descEn": "Transforming an outdoor terrace into a year-round luxury lounge with a motorized bioclimatic roof and remote guillotine glass walls.",
+      "startDate": "2025-04-10",
+      "endDate": "2025-05-25",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80"
+      ]
+    },
+    {
+      "id": "proj-12",
+      "titleAr": "واجهات مول البوليفارد التجاري — 6 أكتوبر",
+      "titleEn": "Boulevard Commercial Mall Facades — 6th of October",
+      "locationAr": "مدينة 6 أكتوبر — الجيزة",
+      "locationEn": "6th of October City — Giza",
+      "category": "commercial",
+      "sectorAr": "مولات ومراكز تجارية",
+      "sectorEn": "Commercial Malls & Plazas",
+      "divisionsAr": "واجهات كلادينج PVDF • واجهات سبايدر سيكوريت • سكاي لايت",
+      "divisionsEn": "PVDF ACP Cladding • Spider Securit Facades • Glass Skylights",
+      "descAr": "تغطية واجهات المول بألواح كلادينج مقاومة للحريق والأشعة فوق البنفسجية مع واجهات محلات سيكوريت شفافة وسكاي لايت مركزي.",
+      "descEn": "Fire-rated PVDF cladding facades paired with frameless spider-fixed storefront glazing and a central daylight glass skylight.",
+      "startDate": "2024-12-01",
+      "endDate": "2025-07-10",
+      "video": "",
+      "images": [
+        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1200&q=80",
         "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
       ]
     }
