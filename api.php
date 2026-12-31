@@ -1024,4 +1024,19 @@ if ($route === '/api/backup' && $method === 'GET') {
     exit;
 }
 
+if ($route === '/api/workspace' && $method === 'GET') {
+    $session = getSessionUser($pdo);
+    if (!$session) send(401, ['ok' => false, 'error' => 'غير مصرح']);
+    send(200, ['ok' => true, 'workspace' => getKv($pdo, 'admin_workspace') ?: null]);
+}
+
+if ($route === '/api/workspace' && $method === 'POST') {
+    $session = getSessionUser($pdo);
+    if (!$session) send(401, ['ok' => false, 'error' => 'غير مصرح']);
+    $body = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($body)) send(400, ['ok' => false, 'error' => 'بيانات غير صالحة']);
+    setKv($pdo, 'admin_workspace', $body);
+    send(200, ['ok' => true]);
+}
+
 send(404, ['ok' => false, 'error' => 'Unknown route']);

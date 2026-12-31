@@ -1190,6 +1190,24 @@ const server = http.createServer(async (req, res) => {
       res.end(dataBuf);
       return;
     }
+
+    // Enterprise Workspace CRM / Calendar / Kanban / Tasks / Calls Persistence
+    if (pathname === "/api/workspace" && req.method === "GET") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      return sendJson(res, 200, { ok: true, workspace: getKv("admin_workspace") || null });
+    }
+
+    if (pathname === "/api/workspace" && req.method === "POST") {
+      const session = getSessionUser(req);
+      if (!session) return sendJson(res, 401, { ok: false, error: "غير مصرح" });
+      const body = await readJson(req);
+      if (!body || typeof body !== "object") {
+        return sendJson(res, 400, { ok: false, error: "بيانات غير صالحة" });
+      }
+      setKv("admin_workspace", body);
+      return sendJson(res, 200, { ok: true });
+    }
   } catch (err) {
     console.error("API Error:", err);
     return sendJson(res, 500, { ok: false, error: err.message || "Internal error" });

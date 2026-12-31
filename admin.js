@@ -48,8 +48,19 @@
   let dragPimgIdx = null;
   let dragHslideIdx = null;
 
-  let activeTab = "home";
+  let activeTab = "command";
   let isDirty = false;
+  let adminLang = localStorage.getItem("elbatoul_admin_lang") || "ar";
+  let selectedLeadId = null;
+  let inboxMobileReaderOpen = false;
+  let starredLeadIds = JSON.parse(localStorage.getItem("elbatoul_starred_leads") || "[]");
+  let kbViewMode = "board";
+  let kbMobileStage = "all";
+  let tasksFilter = "all";
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let calViewMode = "month";
+  let wsData = null;
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -243,7 +254,8 @@
       serverOnline = true;
       document.getElementById("static-alert").classList.add("hidden");
       badge.textContent = "متصل بالسيرفر";
-      badge.style.color = "#15803D";
+      badge.classList.remove("is-offline");
+      badge.style.color = "";
       dbTotalProjects = Number(st.totalProjects || 0);
       dbCompletedProjects = Number(st.completedProjects || 0);
       unreadLeadsCount = Number(st.newLeads || 0);
@@ -253,18 +265,24 @@
       applyUserRoleUI();
       try { await loadBootstrapAndProjects(); } catch (err) { console.error("Bootstrap load error:", err); }
       if (st.authenticated) {
+        try { await loadWorkspaceData(); } catch (err) { console.error("Workspace load error:", err); }
         try { await loadLeadsInbox(true); } catch (err) { console.error("Leads load error:", err); }
         if (currentUser && currentUser.role === "superadmin") {
           try { await loadAdminsList(); } catch (err) { console.error("Admins load error:", err); }
           try { await loadSystemPanel(true); } catch (err) { console.error("System panel error:", err); }
         }
+      } else {
+        ensureWorkspaceInitialized();
+        renderEnterpriseModules();
       }
       return;
     }
 
     serverOnline = false;
+    ensureWorkspaceInitialized();
     badge.textContent = "وضع محلي";
-    badge.style.color = "#B45309";
+    badge.classList.add("is-offline");
+    badge.style.color = "";
     document.getElementById("static-alert").classList.remove("hidden");
     try {
       const draft = localStorage.getItem("elbatoul_cms_local");
@@ -449,6 +467,11 @@
     leadsBadge.textContent = String(unreadLeadsCount);
     leadsBadge.classList.toggle("is-alert", unreadLeadsCount > 0);
     leadsBadge.classList.remove("hidden");
+    const topNotif = document.getElementById("top-notif-badge");
+    if (topNotif) {
+      topNotif.textContent = String(unreadLeadsCount);
+      topNotif.classList.toggle("hidden", unreadLeadsCount <= 0);
+    }
     document.title = (unreadLeadsCount > 0 ? "(" + unreadLeadsCount + ") " : "") + "لوحة إدارة البتول لأعمال الألوميتال";
 
     const sbProj = document.getElementById("sb-live-projects");
@@ -1167,51 +1190,132 @@
     showToast("تم تصدير بيانات العملاء إلى Excel ✓");
   }
 
+  function getInitials(name) {
+    const parts = String(name || "عميل").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "ع";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+
   function renderInboxPane() {
     const box = document.getElementById("leads-list-container");
+    const reader = document.getElementById("vm-reader-pane");
+    if (!box) return;
+    ensureWorkspaceInitialized();
+
+    // Sync folder counts
+    const allItems = leadsList.slice();
+    const cntMap = {
+      all: allItems.length,
+      new: allItems.filter(function (l) { return (l.status || "new") === "new"; }).length,
+      starred: allItems.filter(function (l) { return starredLeadIds.includes(String(l.id)); }).length,
+      contacted: allItems.filter(function (l) { return l.status === "contacted"; }).length,
+      inspection: allItems.filter(function (l) { return l.status === "inspection"; }).length,
+      contracted: allItems.filter(function (l) { return l.status === "contracted"; }).length
+    };
+    Object.keys(cntMap).forEach(function (k) {
+      const el = document.getElementById("vm-cnt-" + k);
+      if (el) el.textContent = String(cntMap[k]);
+    });
+
     const q = leadsSearchQuery.trim().toLowerCase();
-    const filtered = leadsList.filter(function (l) {
+    const filtered = allItems.filter(function (l) {
       const st = l.status || "new";
-      if (leadsFilter !== "all" && st !== leadsFilter) return false;
+      if (leadsFilter === "starred") {
+        if (!starredLeadIds.includes(String(l.id))) return false;
+      } else if (leadsFilter !== "all" && st !== leadsFilter) {
+        return false;
+      }
       return !q || [l.name, l.phone, l.email, l.division, l.location, l.notes, l.admin_note].join(" ").toLowerCase().indexOf(q) !== -1;
     });
+
+    const cntLbl = document.getElementById("vm-list-count-lbl");
+    if (cntLbl) cntLbl.textContent = filtered.length + " رسائل";
+
     if (!filtered.length) {
-      box.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);">لا توجد رسائل مطابقة حالياً.</div>';
+      box.innerHTML = '<div style="text-align:center;padding:36px 16px;color:var(--muted);font-size:0.84rem;">لا توجد رسائل في هذا المجلد حالياً.<br><small>تصل هنا تلقائياً طلبات الموقع أو أضف طلباً يدوياً.</small></div>';
+      if (reader) {
+        reader.innerHTML = '<div style="margin:auto;text-align:center;color:var(--muted);padding:40px 20px;"><strong>اختر رسالة لعرض تفاصيلها</strong><p style="font-size:0.81rem;margin:6px 0 0;">يمكنك الرد عبر واتساب أو جيميل أو تحويل الطلب لمعاينة في التقويم.</p></div>';
+      }
       return;
     }
+
+    if (!selectedLeadId || !filtered.some(function (x) { return String(x.id) === String(selectedLeadId); })) {
+      selectedLeadId = filtered[0].id;
+    }
+
     box.innerHTML = filtered.map(function (l) {
       const st = getLeadStatusMeta(l.status);
       const isNew = st.key === "new";
+      const isSel = String(l.id) === String(selectedLeadId);
+      const isStar = starredLeadIds.includes(String(l.id));
       const ch = l.channel === "gmail" ? "gmail" : "whatsapp";
-      const cp = String(l.phone || "").replace(/[^\d]/g, "");
-      const wa = cp.startsWith("0") ? "2" + cp : cp;
+      const tStr = l.created_at ? new Date(l.created_at).toLocaleDateString("ar-EG", { month: "short", day: "numeric" }) : "اليوم";
       return (
-        '<article class="lead-card' + (isNew ? " is-new" : "") + '">' +
-          '<div class="lead-top"><div><h3 class="lead-name">' + esc(l.name) + '</h3><span class="lead-time">' + esc(l.created_at ? new Date(l.created_at).toLocaleString("ar-EG") : "") + '</span></div>' +
-          '<div class="lead-badges"><span class="lead-channel-pill ' + ch + '">' + (ch === "gmail" ? "جيميل" : "واتساب") + '</span><span class="lead-badge ' + st.key + '">' + esc(st.label) + "</span></div></div>" +
-          '<div class="lead-meta-pills"><span class="lead-pill" dir="ltr">' + esc(l.phone) + "</span>" + (l.email ? '<span class="lead-pill" dir="ltr">' + esc(l.email) + "</span>" : "") + (l.division ? '<span class="lead-pill">' + esc(l.division) + "</span>" : "") + (l.location ? '<span class="lead-pill">' + esc(l.location) + "</span>" : "") + "</div>" +
-          (l.notes ? '<p class="lead-notes">' + esc(l.notes) + "</p>" : "") +
-          '<div class="lead-crm-bar">' +
-            '<select class="lead-status-select" data-lead-status-sel="' + l.id + '" aria-label="حالة الطلب">' +
+        '<div class="vm-thread-item' + (isSel ? " is-selected" : "") + '" data-select-lead="' + esc(l.id) + '">' +
+          '<span class="vm-t-av' + (ch === "whatsapp" ? " is-wa" : "") + '">' + esc(getInitials(l.name)) + "</span>" +
+          '<div class="vm-t-body">' +
+            '<div class="vm-t-top"><strong>' + esc(l.name) + (isNew ? '<i class="vm-unread-dot"></i>' : "") + '</strong><small>' + (isStar ? "★ " : "") + esc(tStr) + "</small></div>" +
+            '<div class="vm-t-sub">' + esc(l.division || "استفسار عام — أعمال ألوميتال") + "</div>" +
+            '<div class="vm-t-snip">' + esc(l.notes || l.location || l.phone || "") + "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    const activeLead = filtered.find(function (x) { return String(x.id) === String(selectedLeadId); }) || filtered[0];
+    const mbCard = document.getElementById("v-mailbox-card");
+    if (mbCard) mbCard.classList.toggle("is-mob-reading", Boolean(inboxMobileReaderOpen && activeLead));
+    if (reader && activeLead) {
+      const st = getLeadStatusMeta(activeLead.status);
+      const isStar = starredLeadIds.includes(String(activeLead.id));
+      const cp = String(activeLead.phone || "").replace(/[^\d]/g, "");
+      const wa = cp.startsWith("0") ? "2" + cp : cp;
+      reader.innerHTML =
+        '<button type="button" class="btn btn-outline btn-sm vm-mob-back-btn" id="vm-mob-back-btn">→ رجوع لقائمة الرسائل (' + filtered.length + ')</button>' +
+        '<div class="vm-reader-head">' +
+          '<div class="vm-reader-sender">' +
+            '<span class="vm-t-av">' + esc(getInitials(activeLead.name)) + "</span>" +
+            '<div><strong style="font-size:1rem;display:block;">' + esc(activeLead.name) + '</strong>' +
+            '<small style="color:var(--muted);" dir="ltr">' + esc(activeLead.phone || "") + (activeLead.email ? " • " + esc(activeLead.email) : "") + "</small></div>" +
+          "</div>" +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<button type="button" class="vt-icon-btn" data-star-lead="' + esc(activeLead.id) + '" title="تمييز بنجمة">' + (isStar ? "★" : "☆") + "</button>" +
+            '<span class="v-status-pill ' + esc(st.key) + '">' + esc(st.label) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.79rem;">' +
+          (activeLead.division ? '<span class="cat-pill">القسم: ' + esc(activeLead.division) + "</span>" : "") +
+          (activeLead.location ? '<span class="cat-pill">المنطقة: ' + esc(activeLead.location) + "</span>" : "") +
+          '<span class="cat-pill">القناة: ' + (activeLead.channel === "gmail" ? "Gmail" : "WhatsApp") + "</span>" +
+          (activeLead.created_at ? '<span class="cat-pill">' + esc(new Date(activeLead.created_at).toLocaleString("ar-EG")) + "</span>" : "") +
+        "</div>" +
+        '<div class="vm-reader-msg">' + esc(activeLead.notes || "طلب تواصل ومعاينة مرسل من الموقع الرسمي لشركة البتول.") + "</div>" +
+        '<div class="fields-row-2">' +
+          '<div class="f-field"><label>تحديث مرحلة الطلب</label>' +
+            '<select data-lead-status-sel="' + esc(activeLead.id) + '">' +
               '<option value="new"' + (st.key === "new" ? " selected" : "") + ">جديد</option>" +
               '<option value="contacted"' + (st.key === "contacted" ? " selected" : "") + ">تم التواصل</option>" +
               '<option value="inspection"' + (st.key === "inspection" ? " selected" : "") + ">جاري المعاينة</option>" +
               '<option value="contracted"' + (st.key === "contracted" ? " selected" : "") + ">تم التعاقد</option>" +
             "</select>" +
           "</div>" +
-          '<div class="lead-admin-note-row">' +
-            '<input type="text" data-lead-note-input="' + l.id + '" value="' + esc(l.admin_note || "") + '" placeholder="ملاحظة داخلية للمتابعة (مثال: موعد المعاينة الخميس)..." />' +
-            '<button type="button" class="btn btn-navy btn-sm" data-lead-note-save="' + l.id + '">حفظ الملاحظة</button>' +
+          '<div class="f-field"><label>ملاحظة متابعة داخلية</label>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<input type="text" data-lead-note-input="' + esc(activeLead.id) + '" value="' + esc(activeLead.admin_note || "") + '" placeholder="مثال: تم تحديد معاينة الخميس..." />' +
+              '<button type="button" class="btn btn-outline btn-sm" data-lead-note-save="' + esc(activeLead.id) + '">حفظ</button>' +
+            "</div>" +
           "</div>" +
-          '<div class="lead-actions">' +
-            (wa ? '<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '">واتساب</a>' : "") +
-            (l.email ? '<a class="btn btn-navy btn-sm" href="mailto:' + esc(l.email) + '">جيميل</a>' : "") +
-            '<a class="btn btn-outline btn-sm" href="tel:' + esc(l.phone) + '">اتصال</a>' +
-            '<button type="button" class="btn btn-danger-soft btn-sm" data-lead-del="' + l.id + '">حذف</button>' +
-          "</div>" +
-        "</article>"
-      );
-    }).join("");
+        "</div>" +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);margin-top:auto;">' +
+          (wa ? '<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '">رد عبر واتساب</a>' : "") +
+          (activeLead.email ? '<a class="btn btn-primary btn-sm" href="mailto:' + esc(activeLead.email) + '">رد عبر جيميل</a>' : "") +
+          (activeLead.phone ? '<a class="btn btn-outline btn-sm" href="tel:' + esc(activeLead.phone) + '">اتصال هاتفي</a>' : "") +
+          '<button type="button" class="btn btn-outline btn-sm" data-lead-to-cal="' + esc(activeLead.id) + '">+ حجز معاينة بالتقويم</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-lead-to-contact="' + esc(activeLead.id) + '">+ حفظ كعميل دائم</button>' +
+          '<button type="button" class="btn btn-danger-soft btn-sm" style="margin-inline-start:auto;" data-lead-del="' + esc(activeLead.id) + '">حذف</button>' +
+        "</div>";
+    }
   }
 
   /* ================= ADMIN ONLY & SYSTEM PANEL ================= */
@@ -1280,7 +1384,691 @@
     } catch (_) {}
   }
 
+  /* ================= ENTERPRISE WORKSPACE (VANILLA x FAIVRA MODULES) ================= */
+  function isoDateOffset(daysOffset) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysOffset);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getDefaultWorkspace() {
+    return {
+      targets: { quarterlyTarget: 2500000, projectsTarget: 20 },
+      deals: [
+        { id: "dl-101", title: "واجهات كيرتن وول مول ريفر ووك", client: "م. طارق المنشاوي", company: "ريفر ووك للتطوير", division: "واجهات الكيرتن وول والكلادينج", area: "القاهرة الجديدة", value: 680000, stage: "contracted", priority: "high", dueDate: isoDateOffset(12) },
+        { id: "dl-102", title: "برجولات بيوكليماتيك نادي رويال", client: "أ. كريم السعيد", company: "نادي رويال الرياضي", division: "البرجولات الذكية والبيوكليماتيك", area: "التجمع الخامس", value: 420000, stage: "contracted", priority: "normal", dueDate: isoDateOffset(18) },
+        { id: "dl-103", title: "قطاعات ألوميتال وزجاج فيلا ميفيدا", client: "د. نهى حسن", company: "إعمار مصر — ميفيدا", division: "قطاعات الألوميتال المعمارية", area: "التجمع الخامس", value: 295000, stage: "inspection", priority: "high", dueDate: isoDateOffset(5) },
+        { id: "dl-104", title: "حوائط زجاجية جيليوتين كافيه لاجون", client: "أ. سامح الشناوي", company: "مجموعة لاجون الساحل", division: "الحوائط الزجاجية الكهربائية", area: "الساحل الشمالي", value: 360000, stage: "contacted", priority: "normal", dueDate: isoDateOffset(9) },
+        { id: "dl-105", title: "سكاي لايت وهاندريل زجاجي فيلا زايد", client: "م. ياسر حمدي", company: "سوديك ويست", division: "الأسقف البانورامية والسكاي لايت", area: "الشيخ زايد", value: 240000, stage: "new", priority: "normal", dueDate: isoDateOffset(14) }
+      ],
+      contacts: [
+        { id: "ct-1", name: "م. طارق المنشاوي", phone: "01005432198", email: "tarek@riverwalk-eg.com", company: "ريفر ووك للتطوير", city: "القاهرة الجديدة", source: "تعاقد مباشر" },
+        { id: "ct-2", name: "د. نهى حسن", phone: "01112983746", email: "noha.hassan@gmail.com", company: "كمبوند ميفيدا", city: "التجمع الخامس", source: "موقع البتول" },
+        { id: "ct-3", name: "أ. كريم السعيد", phone: "01228374655", email: "k.elsaeed@royalclub.eg", company: "نادي رويال الرياضي", city: "التجمع الخامس", source: "واتساب" },
+        { id: "ct-4", name: "م. ياسر حمدي", phone: "01093847561", email: "yasser.arch@sodic.com", company: "سوديك ويست", city: "الشيخ زايد", source: "معرض الشركة" }
+      ],
+      companies: [
+        { id: "co-1", name: "إعمار مصر للتنمية (ميفيدا)", sector: "تطوير عقاري وكمبوندات", contactPerson: "م. شريف عبد الرحمن", phone: "01002938475", city: "القاهرة الجديدة", projectsCount: 4 },
+        { id: "co-2", name: "سوديك (SODIC West)", sector: "مجمعات سكنية وإدارية", contactPerson: "م. ياسر حمدي", phone: "01093847561", city: "الشيخ زايد", projectsCount: 3 },
+        { id: "co-3", name: "نادي رويال الرياضي", sector: "أندية ومنشآت رياضية", contactPerson: "أ. كريم السعيد", phone: "01228374655", city: "التجمع الخامس", projectsCount: 2 },
+        { id: "co-4", name: "ماونتن فيو للتطوير العقاري", sector: "فيلات ومنتجعات", contactPerson: "م. سلمى فؤاد", phone: "01128374619", city: "التجمع والساحل", projectsCount: 3 }
+      ],
+      events: [
+        { id: "ev-1", title: "معاينة ورفع مقاسات فيلا ميفيدا", date: isoDateOffset(0), time: "11:00 ص", category: "inspection", location: "التجمع الخامس — ميفيدا" },
+        { id: "ev-2", title: "توريد وتركيب واجهة مول ريفر ووك", date: isoDateOffset(2), time: "09:30 ص", category: "delivery", location: "القاهرة الجديدة" },
+        { id: "ev-3", title: "اجتماع اعتماد مقايسة سوديك ويست", date: isoDateOffset(4), time: "02:00 م", category: "meeting", location: "معرض البتول — زهراء المعادي" },
+        { id: "ev-4", title: "تسليم برجولات نادي رويال الرياضي", date: isoDateOffset(-2), time: "01:00 م", category: "delivery", location: "التجمع الخامس" }
+      ],
+      tasks: [
+        { id: "tk-1", title: "إعداد رسومات الشوب دروينج لواجهة مول ريفر ووك", assignee: "المكتب الفني", dueDate: isoDateOffset(2), priority: "high", status: "doing" },
+        { id: "tk-2", title: "تقطيع وتجميع قطاعات PS لفيلا ميفيدا بالمصنع", assignee: "خط الإنتاج", dueDate: isoDateOffset(5), priority: "normal", status: "todo" },
+        { id: "tk-3", title: "مراجعة موتور السكاي لايت واللوفر قبل الشحن", assignee: "مهندس الجودة", dueDate: isoDateOffset(1), priority: "high", status: "doing" },
+        { id: "tk-4", title: "تسليم شهادة الضمان لمشروع فلل الجونة", assignee: "خدمة العملاء", dueDate: isoDateOffset(-1), priority: "low", status: "done" }
+      ],
+      calls: [
+        { id: "cl-1", contactName: "د. نهى حسن", phone: "01112983746", direction: "صادر", outcome: "تأكيد موعد المعاينة", date: isoDateOffset(0) + " 10:30 ص", notes: "تأكيد تواجد المهندس بالموقع غداً 11 صباحاً" },
+        { id: "cl-2", contactName: "م. ياسر حمدي", phone: "01093847561", direction: "وارد", outcome: "طلب عرض سعر", date: isoDateOffset(-1) + " 04:15 م", notes: "إرسال مقايسة سكاي لايت بانورامي عبر الواتساب" },
+        { id: "cl-3", contactName: "أ. سامح الشناوي", phone: "01203948572", direction: "صادر", outcome: "متابعة مقايسة", date: isoDateOffset(-2) + " 01:00 م", notes: "جاري مراجعة عينات الزجاج المزدوج العازل" }
+      ]
+    };
+  }
+
+  function ensureWorkspaceInitialized() {
+    if (!wsData || typeof wsData !== "object") {
+      try {
+        const loc = localStorage.getItem("elbatoul_admin_ws");
+        if (loc) wsData = JSON.parse(loc);
+      } catch (_) {}
+    }
+    const def = getDefaultWorkspace();
+    if (!wsData || typeof wsData !== "object") {
+      wsData = def;
+    } else {
+      Object.keys(def).forEach(function (k) {
+        if (!wsData[k]) wsData[k] = def[k];
+      });
+    }
+  }
+
+  async function loadWorkspaceData() {
+    ensureWorkspaceInitialized();
+    if (!serverOnline || !authToken) { renderEnterpriseModules(); return; }
+    try {
+      const res = await fetch(apiUrl("/api/workspace"), { headers: authHeaders(), cache: "no-store" });
+      if (res.ok) {
+        const out = await res.json();
+        if (out && out.ok && out.workspace && typeof out.workspace === "object") {
+          wsData = Object.assign(getDefaultWorkspace(), out.workspace);
+        } else {
+          await saveWorkspaceData(true);
+        }
+      }
+    } catch (_) {}
+    renderEnterpriseModules();
+  }
+
+  async function saveWorkspaceData(silent) {
+    ensureWorkspaceInitialized();
+    try { localStorage.setItem("elbatoul_admin_ws", JSON.stringify(wsData)); } catch (_) {}
+    if (serverOnline && authToken) {
+      try {
+        await fetch(apiUrl("/api/workspace"), {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify(wsData)
+        });
+      } catch (_) {}
+    }
+    renderEnterpriseModules();
+    if (!silent) showToast("تم الحفظ وتحديث البيانات ✓");
+  }
+
+  function fmtEgp(n) {
+    const val = Number(n || 0);
+    return "EGP " + val.toLocaleString("en-US");
+  }
+
+  /* ---- 1. COMMAND CENTER (Sales & Operations Dashboard) ---- */
+  function renderCommandCenter() {
+    ensureWorkspaceInitialized();
+    const deals = wsData.deals || [];
+    const totalVal = deals.reduce(function (s, d) { return s + Number(d.value || 0); }, 0);
+    const contractedVal = deals.filter(function (d) { return d.stage === "contracted"; }).reduce(function (s, d) { return s + Number(d.value || 0); }, 0);
+    const qTarget = Math.max(100000, Number((wsData.targets && wsData.targets.quarterlyTarget) || 2500000));
+    const pTarget = Math.max(1, Number((wsData.targets && wsData.targets.projectsTarget) || 20));
+    const qPct = Math.min(100, Math.round((totalVal / qTarget) * 100));
+    const pPct = Math.min(100, Math.round(((dbCompletedProjects || 12) / pTarget) * 100));
+
+    const elTotal = document.getElementById("cmd-booked-total");
+    if (!elTotal) return;
+    elTotal.textContent = fmtEgp(totalVal);
+    document.getElementById("cmd-booked-sub").textContent = "منها " + fmtEgp(contractedVal) + " عقود مؤكدة • و " + (deals.length + leadsList.length) + " فرص ومقايسات نشطة";
+    document.getElementById("cmd-q-target-txt").textContent = fmtEgp(qTarget);
+    document.getElementById("cmd-q-pct").textContent = qPct + "%";
+    document.getElementById("cmd-q-fill").style.width = qPct + "%";
+    document.getElementById("cmd-p-target-txt").textContent = "(" + dbCompletedProjects + " من " + pTarget + " مشروع)";
+    document.getElementById("cmd-p-pct").textContent = pPct + "%";
+    document.getElementById("cmd-p-fill").style.width = pPct + "%";
+
+    document.getElementById("cmd-kpi-newbiz").textContent = fmtEgp(contractedVal || totalVal);
+    document.getElementById("cmd-kpi-projects").textContent = String(dbCompletedProjects);
+    document.getElementById("cmd-kpi-closed").textContent = String(deals.length + leadsList.length);
+    const avg = deals.length ? Math.round(totalVal / deals.length) : 0;
+    document.getElementById("cmd-kpi-avgdeal").textContent = fmtEgp(avg);
+    const clCount = (metaData.brand && metaData.brand.happyClientsCount) || "573";
+    document.getElementById("cmd-kpi-clients-sub").textContent = "+" + String(clCount).replace(/[^\d]/g, "") + " عميل يثق بنا";
+
+    // Sparkline SVG (Smooth emerald Bezier wave — exact Vanilla Photo 1)
+    const sparkBox = document.getElementById("cmd-sparkline-box");
+    if (sparkBox) {
+      sparkBox.innerHTML =
+        '<svg viewBox="0 0 220 46" preserveAspectRatio="none">' +
+          '<defs><linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#16A34A" stop-opacity="0.24"/><stop offset="100%" stop-color="#16A34A" stop-opacity="0"/></linearGradient></defs>' +
+          '<path d="M2,34 C28,22 44,24 68,36 C92,46 110,16 136,22 C160,28 182,8 218,12 L218,46 L2,46 Z" fill="url(#spGrad)"/>' +
+          '<path d="M2,34 C28,22 44,24 68,36 C92,46 110,16 136,22 C160,28 182,8 218,12" fill="none" stroke="#16804A" stroke-width="2.3" stroke-linecap="round"/>' +
+        "</svg>";
+    }
+
+    // Combo Bar + Smooth Line Chart (Vanilla Photo 1)
+    const comboBox = document.getElementById("cmd-combo-chart");
+    if (comboBox) {
+      const period = (document.getElementById("cmd-chart-period") || {}).value || "7m";
+      const series = period === "q"
+        ? [
+            { m: "الأسبوع 1", v: 260, c: 2 }, { m: "الأسبوع 2", v: 340, c: 3 }, { m: "الأسبوع 3", v: 290, c: 2 },
+            { m: "الأسبوع 4", v: 460, c: 4 }, { m: "الأسبوع 5", v: 510, c: 4 }, { m: "الأسبوع 6", v: 480, c: 5 }, { m: "الحالي", v: Math.max(380, Math.round(totalVal / 4000)), c: Math.max(3, deals.length) }
+          ]
+        : [
+            { m: "يونيو", v: 320, c: 2 }, { m: "يوليو", v: 270, c: 2 }, { m: "أغسطس", v: 230, c: 2 },
+            { m: "سبتمبر", v: 390, c: 4 }, { m: "أكتوبر", v: 430, c: 3 }, { m: "نوفمبر", v: 410, c: 4 }, { m: "ديسمبر", v: Math.max(450, Math.round(totalVal / 4200)), c: Math.max(4, deals.length) }
+          ];
+      const maxV = Math.max.apply(null, series.map(function (x) { return x.v; })) * 1.15;
+      const maxC = Math.max.apply(null, series.map(function (x) { return x.c; })) + 1;
+      const W = 560, H = 220, padL = 44, padR = 26, padT = 18, padB = 32;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const step = plotW / series.length;
+
+      let gridHtml = "";
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (plotH * g) / 4;
+        const lbl = Math.round(((4 - g) * maxV) / 4) + "k";
+        gridHtml += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border)" stroke-dasharray="3,3"/>';
+        gridHtml += '<text x="' + (padL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" fill="var(--muted)" font-size="12" font-family="Plus Jakarta Sans">' + lbl + "</text>";
+      }
+
+      const pts = [];
+      let barsHtml = "";
+      series.forEach(function (item, idx) {
+        const cx = padL + step * idx + step / 2;
+        const bh = Math.max(10, (item.v / maxV) * plotH);
+        const by = padT + plotH - bh;
+        const bw = Math.min(34, step * 0.46);
+        barsHtml += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="#2D8A80" opacity="0.92"><title>' + esc(item.m + ": " + item.v + "k EGP") + "</title></rect>";
+        barsHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="600">' + esc(item.m) + "</text>";
+        const ly = padT + plotH - (item.c / maxC) * plotH;
+        pts.push({ x: cx, y: ly });
+      });
+
+      let pathD = "";
+      pts.forEach(function (pt, i) {
+        if (i === 0) pathD += "M" + pt.x.toFixed(1) + "," + pt.y.toFixed(1);
+        else {
+          const prev = pts[i - 1];
+          const midX = ((prev.x + pt.x) / 2).toFixed(1);
+          pathD += " C" + midX + "," + prev.y.toFixed(1) + " " + midX + "," + pt.y.toFixed(1) + " " + pt.x.toFixed(1) + "," + pt.y.toFixed(1);
+        }
+      });
+      const dotsHtml = pts.map(function (pt) {
+        return '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3.6" fill="#FFFFFF" stroke="#145E56" stroke-width="2.2"/>';
+      }).join("");
+
+      comboBox.innerHTML =
+        '<svg viewBox="0 0 ' + W + " " + H + '">' +
+          gridHtml + barsHtml +
+          '<path d="' + pathD + '" fill="none" stroke="#145E56" stroke-width="2.6" stroke-linecap="round"/>' +
+          dotsHtml +
+        "</svg>";
+    }
+
+    // Horizontal Sector/Territory Bar Chart (Exact Vanilla Photo 1 Palette!)
+    const terrBox = document.getElementById("cmd-territory-chart");
+    if (terrBox) {
+      const colors = ["#2D8A80", "#2E96AD", "#8674E8", "#C47F35", "#3B82F6"];
+      const areaTotals = {};
+      deals.forEach(function (d) {
+        const k = d.area || "القاهرة الجديدة";
+        areaTotals[k] = (areaTotals[k] || 0) + Number(d.value || 150000);
+      });
+      const entries = Object.keys(areaTotals).map(function (k) { return { label: k, val: areaTotals[k] }; })
+        .sort(function (a, b) { return b.val - a.val; }).slice(0, 5);
+      const maxT = Math.max.apply(null, entries.map(function (e) { return e.val; }).concat([1]));
+      terrBox.innerHTML = entries.map(function (e, i) {
+        const pct = Math.max(14, Math.round((e.val / maxT) * 100));
+        return (
+          '<div class="vhbar-row">' +
+            '<span class="vhbar-lbl">' + esc(e.label) + "</span>" +
+            '<div class="vhbar-track"><div class="vhbar-fill" style="width:' + pct + "%;background:" + colors[i % colors.length] + ';"></div></div>' +
+            '<span class="vhbar-val" dir="ltr">' + Math.round(e.val / 1000) + "K</span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    // Recent Contracts & Active Projects Table (Vanilla Photo 5)
+    const tbody = document.getElementById("cmd-recent-tbody");
+    if (tbody) {
+      const stageMeta = {
+        new: ["طلب جديد", "new"],
+        contacted: ["تم التواصل", "contacted"],
+        inspection: ["جاري المعاينة", "inspection"],
+        contracted: ["تم التعاقد والتنفيذ", "contracted"]
+      };
+      tbody.innerHTML = deals.slice(0, 6).map(function (d, idx) {
+        const sm = stageMeta[d.stage] || stageMeta.new;
+        return (
+          "<tr>" +
+            '<td data-label="الكود"><span class="v-code-tag">BT-' + (5601 + idx) + "</span></td>" +
+            '<td data-label="المشروع / العميل"><div><strong>' + esc(d.title) + "</strong><br><small style='color:var(--muted)'>" + esc(d.client || "") + "</small></div></td>" +
+            '<td data-label="المنطقة / القطاع"><div>' + esc(d.area || "—") + "<br><small style='color:var(--muted)'>" + esc(d.division || "") + "</small></div></td>" +
+            '<td data-label="القيمة" dir="ltr" style="font-family:var(--font-en);font-weight:700;">' + fmtEgp(d.value) + "</td>" +
+            '<td data-label="الحالة"><span class="v-status-pill ' + sm[1] + '">' + sm[0] + "</span></td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+  }
+
+  /* ---- 2. SALES PIPELINE — 4-COLUMN KANBAN BOARD (Vanilla Photo 2) ---- */
+  function getUnifiedPipelineCards() {
+    ensureWorkspaceInitialized();
+    const cards = (wsData.deals || []).map(function (d) {
+      return {
+        uid: "deal:" + d.id,
+        rawId: d.id,
+        kind: "deal",
+        title: d.title,
+        desc: (d.division || "") + (d.area ? " • " + d.area : "") + (d.value ? " • " + fmtEgp(d.value) : ""),
+        person: d.client || d.company || "عميل",
+        stage: d.stage || "new",
+        priority: d.priority || "normal",
+        dateTxt: d.dueDate || "قيد المتابعة"
+      };
+    });
+    leadsList.forEach(function (l) {
+      cards.push({
+        uid: "lead:" + l.id,
+        rawId: l.id,
+        kind: "lead",
+        title: "طلب موقع: " + (l.division || l.name || "استفسار ألوميتال"),
+        desc: l.notes || (l.location ? "المنطقة: " + l.location : "هاتف: " + (l.phone || "")),
+        person: l.name || "زائر الموقع",
+        stage: l.status || "new",
+        priority: "high",
+        dateTxt: l.created_at ? new Date(l.created_at).toLocaleDateString("ar-EG", { month: "short", day: "numeric" }) : "اليوم"
+      });
+    });
+    return cards;
+  }
+
+  async function updatePipelineCardStage(uid, nextStage) {
+    if (!uid) return;
+    const parts = uid.split(":");
+    if (parts[0] === "deal") {
+      const found = (wsData.deals || []).find(function (d) { return d.id === parts[1]; });
+      if (found) { found.stage = nextStage; await saveWorkspaceData(true); showToast("تم نقل البطاقة ✓"); }
+    } else if (parts[0] === "lead") {
+      const lid = Number(parts[1]);
+      const locLead = leadsList.find(function (x) { return Number(x.id) === lid; });
+      if (locLead) locLead.status = nextStage;
+      if (serverOnline && authToken) {
+        await fetch(apiUrl("/api/leads/status"), {
+          method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ id: lid, status: nextStage })
+        });
+        await loadLeadsInbox(true);
+      }
+      renderEnterpriseModules();
+      showToast("تم تحديث مرحلة طلب العميل ✓");
+    }
+  }
+
+  function renderKanbanBoard() {
+    const board = document.getElementById("kanban-board-wrap");
+    const listWrap = document.getElementById("kanban-list-wrap");
+    if (!board || !listWrap) return;
+    const cards = getUnifiedPipelineCards();
+    const cols = [
+      { key: "new", short: "جديد", label: "طلبات جديدة • To do" },
+      { key: "contacted", short: "تواصل", label: "تم التواصل • In progress" },
+      { key: "inspection", short: "معاينة", label: "جاري المعاينة • Review" },
+      { key: "contracted", short: "تعاقد ✓", label: "تم التعاقد • Done" }
+    ];
+
+    const mobTabs = document.getElementById("kb-mobile-tabs");
+    if (mobTabs) {
+      mobTabs.innerHTML =
+        '<button type="button" class="cat-pill' + (kbMobileStage === "all" ? " is-active" : "") + '" data-kb-mstage="all">الكل (' + cards.length + ")</button>" +
+        cols.map(function (cl) {
+          const n = cards.filter(function (c) { return c.stage === cl.key; }).length;
+          return '<button type="button" class="cat-pill' + (kbMobileStage === cl.key ? " is-active" : "") + '" data-kb-mstage="' + cl.key + '">' + esc(cl.short + " (" + n + ")") + "</button>";
+        }).join("");
+      mobTabs.classList.toggle("hidden", kbViewMode !== "board");
+    }
+
+    board.classList.toggle("hidden", kbViewMode !== "board");
+    listWrap.classList.toggle("hidden", kbViewMode === "board");
+
+    if (kbViewMode !== "board") {
+      listWrap.innerHTML =
+        '<div class="v-table-wrap"><table class="v-table"><thead><tr><th>العنوان</th><th>العميل</th><th>التفاصيل</th><th>الأولوية</th><th>المرحلة</th></tr></thead><tbody>' +
+        cards.map(function (c) {
+          return '<tr><td data-label="العنوان"><strong>' + esc(c.title) + '</strong></td><td data-label="العميل">' + esc(c.person) + '</td><td data-label="التفاصيل">' + esc(c.desc) + '</td><td data-label="الأولوية">' + esc(c.priority) + '</td><td data-label="المرحلة">' +
+            '<select class="kb-stage-sel" data-kb-stage-uid="' + esc(c.uid) + '">' +
+              cols.map(function (cl) { return '<option value="' + cl.key + '"' + (cl.key === c.stage ? " selected" : "") + ">" + esc(cl.label) + "</option>"; }).join("") +
+            "</select></td></tr>";
+        }).join("") +
+        "</tbody></table></div>";
+      return;
+    }
+
+    board.innerHTML = cols.map(function (col) {
+      const colCards = cards.filter(function (c) { return c.stage === col.key; });
+      const hideOnMob = kbMobileStage !== "all" && kbMobileStage !== col.key ? " is-mob-hidden-col" : "";
+      return (
+        '<div class="kb-col' + hideOnMob + '" data-kb-col="' + col.key + '">' +
+          '<div class="kb-col-head">' +
+            '<span class="kb-col-title"><i class="kb-dot ' + col.key + '"></i>' + esc(col.label) + "</span>" +
+            '<span class="kb-col-cnt">' + colCards.length + "</span>" +
+          "</div>" +
+          colCards.map(function (c) {
+            const pCls = c.priority === "high" ? "high" : (c.priority === "low" ? "low" : "");
+            const pLbl = c.priority === "high" ? "● عاجل" : (c.priority === "low" ? "● عادي" : "● متوسط");
+            return (
+              '<article class="kb-card" draggable="true" data-kb-uid="' + esc(c.uid) + '">' +
+                '<div class="kb-card-top">' +
+                  "<h4>" + esc(c.title) + "</h4>" +
+                  (c.kind === "deal" ? '<button type="button" class="kb-icon-btn" data-del-deal="' + esc(c.rawId) + '" title="حذف">✕</button>' : "") +
+                "</div>" +
+                '<p class="kb-desc">' + esc(c.desc) + "</p>" +
+                '<div class="kb-tags">' +
+                  '<span class="kb-prio ' + pCls + '">' + pLbl + "</span>" +
+                  '<span class="kb-date">📅 ' + esc(c.dateTxt) + "</span>" +
+                "</div>" +
+                '<div class="kb-foot">' +
+                  '<span class="kb-person"><em class="kb-av" style="font-style:normal;">' + esc(getInitials(c.person)) + "</em><span>" + esc(c.person) + "</span></span>" +
+                  '<select class="kb-stage-sel" data-kb-stage-uid="' + esc(c.uid) + '" aria-label="تغيير المرحلة">' +
+                    '<option value="new"' + (c.stage === "new" ? " selected" : "") + ">جديد</option>" +
+                    '<option value="contacted"' + (c.stage === "contacted" ? " selected" : "") + ">تواصل</option>" +
+                    '<option value="inspection"' + (c.stage === "inspection" ? " selected" : "") + ">معاينة</option>" +
+                    '<option value="contracted"' + (c.stage === "contracted" ? " selected" : "") + ">تعاقد ✓</option>" +
+                  "</select>" +
+                "</div>" +
+              "</article>"
+            );
+          }).join("") +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  /* ---- 3. CONTACTS, COMPANIES, DEALS, CALLS, CALENDAR, TASKS, REPORTS ---- */
+  function renderContactsModule() {
+    const tbody = document.getElementById("contacts-tbody");
+    if (!tbody) return;
+    ensureWorkspaceInitialized();
+    const q = ((document.getElementById("contacts-search") || {}).value || "").trim().toLowerCase();
+    const list = (wsData.contacts || []).filter(function (c) {
+      return !q || [c.name, c.phone, c.company, c.city].join(" ").toLowerCase().indexOf(q) !== -1;
+    });
+    tbody.innerHTML = list.length ? list.map(function (c) {
+      const cp = String(c.phone || "").replace(/[^\d]/g, "");
+      const wa = cp.startsWith("0") ? "2" + cp : cp;
+      return (
+        "<tr>" +
+          '<td data-label="العميل"><div style="display:flex;align-items:center;gap:9px;"><span class="kb-av">' + esc(getInitials(c.name)) + "</span><div><strong>" + esc(c.name) + "</strong>" + (c.email ? '<br><small style="color:var(--muted)" dir="ltr">' + esc(c.email) + "</small>" : "") + "</div></div></td>" +
+          '<td data-label="الهاتف" dir="ltr">' + esc(c.phone) + "</td>" +
+          '<td data-label="الشركة">' + esc(c.company || "—") + "</td>" +
+          '<td data-label="المنطقة">' + esc(c.city || "—") + "</td>" +
+          '<td data-label="المصدر"><span class="cat-pill">' + esc(c.source || "مباشر") + "</span></td>" +
+          '<td data-label="إجراءات"><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+            (wa ? '<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '">واتساب</a>' : "") +
+            '<a class="btn btn-outline btn-sm" href="tel:' + esc(c.phone) + '">اتصال</a>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-del-contact="' + esc(c.id) + '">حذف</button>' +
+          "</div></td>" +
+        "</tr>"
+      );
+    }).join("") : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">لا يوجد عملاء مطابقون.</td></tr>';
+  }
+
+  function renderCompaniesModule() {
+    const grid = document.getElementById("companies-grid");
+    if (!grid) return;
+    ensureWorkspaceInitialized();
+    const q = ((document.getElementById("companies-search") || {}).value || "").trim().toLowerCase();
+    const mqNames = new Set((metaData.marqueeItems || []).map(function (m) { return String(m.textAr || "").trim(); }));
+    const list = (wsData.companies || []).filter(function (c) {
+      return !q || [c.name, c.sector, c.city, c.contactPerson].join(" ").toLowerCase().indexOf(q) !== -1;
+    });
+    grid.innerHTML = list.map(function (c) {
+      const onMq = mqNames.has(String(c.name || "").trim());
+      return (
+        '<div class="v-company-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+            '<div><h4>' + esc(c.name) + '</h4><small>' + esc(c.sector || "شريك أعمال") + "</small></div>" +
+            '<span class="v-status-pill is-doing">' + Number(c.projectsCount || 1) + " مشاريع</span>" +
+          "</div>" +
+          '<div style="font-size:0.79rem;color:var(--ink-2);">👤 ' + esc(c.contactPerson || "—") + " • 📍 " + esc(c.city || "القاهرة") + "</div>" +
+          (c.phone ? '<div style="font-size:0.79rem;color:var(--muted);" dir="ltr">📞 ' + esc(c.phone) + "</div>" : "") +
+          '<div style="display:flex;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">' +
+            '<button type="button" class="btn ' + (onMq ? "btn-outline" : "btn-primary") + ' btn-sm" style="flex:1;" data-company-to-mq="' + esc(c.id) + '">' + (onMq ? "✓ معروض بالشريط المتحرك" : "+ إظهار بشريط الموقع") + "</button>" +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-del-company="' + esc(c.id) + '">حذف</button>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function renderDealsModule() {
+    const tbody = document.getElementById("deals-tbody");
+    if (!tbody) return;
+    ensureWorkspaceInitialized();
+    const deals = wsData.deals || [];
+    tbody.innerHTML = deals.map(function (d) {
+      return (
+        "<tr>" +
+          '<td data-label="التعاقد"><div><strong>' + esc(d.title) + "</strong><br><small style='color:var(--muted)'>" + esc(d.area || "") + "</small></div></td>" +
+          '<td data-label="العميل"><div>' + esc(d.client || "") + (d.company ? "<br><small style='color:var(--muted)'>" + esc(d.company) + "</small>" : "") + "</div></td>" +
+          '<td data-label="القسم">' + esc(d.division || "—") + "</td>" +
+          '<td data-label="القيمة" dir="ltr" style="font-family:var(--font-en);font-weight:800;color:var(--primary);">' + fmtEgp(d.value) + "</td>" +
+          '<td data-label="المرحلة"><select class="kb-stage-sel" data-kb-stage-uid="deal:' + esc(d.id) + '">' +
+            '<option value="new"' + (d.stage === "new" ? " selected" : "") + ">طلب جديد</option>" +
+            '<option value="contacted"' + (d.stage === "contacted" ? " selected" : "") + ">تم التواصل</option>" +
+            '<option value="inspection"' + (d.stage === "inspection" ? " selected" : "") + ">جاري المعاينة</option>" +
+            '<option value="contracted"' + (d.stage === "contracted" ? " selected" : "") + ">تم التعاقد ✓</option>" +
+          "</select></td>" +
+          '<td data-label="التسليم">' + esc(d.dueDate || "—") + "</td>" +
+          '<td data-label="إجراء"><button type="button" class="btn btn-danger-soft btn-sm" data-del-deal="' + esc(d.id) + '">حذف</button></td>' +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function renderCallsModule() {
+    const tbody = document.getElementById("calls-tbody");
+    if (!tbody) return;
+    ensureWorkspaceInitialized();
+    tbody.innerHTML = (wsData.calls || []).map(function (c) {
+      return (
+        "<tr>" +
+          '<td data-label="العميل"><strong>' + esc(c.contactName) + "</strong></td>" +
+          '<td data-label="الهاتف" dir="ltr">' + esc(c.phone) + "</td>" +
+          '<td data-label="النوع"><span class="cat-pill">' + esc(c.direction || "صادر") + "</span></td>" +
+          '<td data-label="النتيجة"><span class="v-status-pill is-doing">' + esc(c.outcome || "تم التواصل") + "</span></td>" +
+          '<td data-label="التاريخ">' + esc(c.date || "") + "</td>" +
+          '<td data-label="ملاحظات">' + esc(c.notes || "—") + "</td>" +
+          '<td data-label="إجراء"><button type="button" class="btn btn-danger-soft btn-sm" data-del-call="' + esc(c.id) + '">حذف</button></td>' +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function renderCalendarModule() {
+    const gridWrap = document.getElementById("cal-grid-container");
+    const upWrap = document.getElementById("cal-upcoming-list");
+    const monthLbl = document.getElementById("cal-month-label");
+    if (!gridWrap || !upWrap || !monthLbl) return;
+    ensureWorkspaceInitialized();
+
+    const monthsAr = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    monthLbl.textContent = monthsAr[calMonth] + " " + calYear;
+
+    const catFilter = (document.getElementById("cal-cat-filter") || {}).value || "all";
+    const evs = (wsData.events || []).filter(function (ev) {
+      return catFilter === "all" || ev.category === catFilter;
+    });
+
+    if (calViewMode === "list") {
+      gridWrap.innerHTML =
+        '<div class="v-upcoming-list">' +
+        (evs.length ? evs.map(function (ev) {
+          return (
+            '<div class="v-up-item ' + esc(ev.category) + '">' +
+              "<div><strong>" + esc(ev.title) + "</strong><small>📅 " + esc(ev.date) + " • ⏰ " + esc(ev.time || "") + " • 📍 " + esc(ev.location || "") + "</small></div>" +
+              '<button type="button" class="btn btn-danger-soft btn-sm" data-del-event="' + esc(ev.id) + '">حذف</button>' +
+            "</div>"
+          );
+        }).join("") : '<p style="color:var(--muted);text-align:center;padding:24px;">لا توجد مواعيد مسجلة.</p>') +
+        "</div>";
+    } else {
+      const dows = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevDays = new Date(calYear, calMonth, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      let cells = dows.map(function (d) { return '<div class="v-cal-dow">' + d + "</div>"; }).join("");
+      const totalSlots = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+      for (let i = 0; i < totalSlots; i++) {
+        let dayNum, iso, muted = false;
+        if (i < firstDay) {
+          dayNum = prevDays - firstDay + i + 1;
+          muted = true;
+          iso = "";
+        } else if (i >= firstDay + daysInMonth) {
+          dayNum = i - (firstDay + daysInMonth) + 1;
+          muted = true;
+          iso = "";
+        } else {
+          dayNum = i - firstDay + 1;
+          iso = calYear + "-" + String(calMonth + 1).padStart(2, "0") + "-" + String(dayNum).padStart(2, "0");
+        }
+        const dayEvs = iso ? evs.filter(function (e) { return e.date === iso; }) : [];
+        const isToday = iso === todayIso;
+        cells +=
+          '<div class="v-cal-cell' + (muted ? " is-muted" : "") + (isToday ? " is-today" : "") + '"' + (iso ? ' data-cal-day="' + iso + '"' : "") + ">" +
+            '<span class="v-cal-daynum">' + dayNum + "</span>" +
+            dayEvs.slice(0, 3).map(function (e) {
+              return '<span class="v-cal-ev ' + esc(e.category || "inspection") + '" title="' + esc(e.title + " - " + (e.time || "")) + '">' + esc((e.time ? e.time + " " : "") + e.title) + "</span>";
+            }).join("") +
+          "</div>";
+      }
+      gridWrap.innerHTML = '<div class="v-cal-grid">' + cells + "</div>";
+    }
+
+    const sortedEvs = evs.slice().sort(function (a, b) { return String(a.date || "").localeCompare(String(b.date || "")); });
+    upWrap.innerHTML = sortedEvs.length ? sortedEvs.slice(0, 7).map(function (ev) {
+      return (
+        '<div class="v-up-item ' + esc(ev.category || "inspection") + '">' +
+          "<div><strong>" + esc(ev.title) + "</strong><small>" + esc(ev.date) + (ev.time ? " • " + esc(ev.time) : "") + "</small>" +
+          (ev.location ? "<small>📍 " + esc(ev.location) + "</small>" : "") + "</div>" +
+          '<button type="button" class="kb-icon-btn" data-del-event="' + esc(ev.id) + '" title="حذف">✕</button>' +
+        "</div>"
+      );
+    }).join("") : '<p style="color:var(--muted);font-size:0.8rem;">لا توجد مواعيد قادمة.</p>';
+  }
+
+  function renderTasksModule() {
+    const box = document.getElementById("tasks-list-box");
+    if (!box) return;
+    ensureWorkspaceInitialized();
+    const list = (wsData.tasks || []).filter(function (t) {
+      return tasksFilter === "all" || t.status === tasksFilter;
+    });
+    box.innerHTML = list.length ? list.map(function (t) {
+      const isDone = t.status === "done";
+      return (
+        '<div class="v-task-row' + (isDone ? " is-done" : "") + '">' +
+          '<label class="v-task-left">' +
+            '<input type="checkbox" data-toggle-task="' + esc(t.id) + '"' + (isDone ? " checked" : "") + " />" +
+            "<div><strong>" + esc(t.title) + "</strong><br><small style='color:var(--muted)'>👤 " + esc(t.assignee || "الفريق الهندسي") + " • 📅 " + esc(t.dueDate || "—") + "</small></div>" +
+          "</label>" +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<span class="kb-prio ' + (t.priority === "high" ? "high" : "") + '">' + (t.priority === "high" ? "عاجل" : "عادي") + "</span>" +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-del-task="' + esc(t.id) + '">حذف</button>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("") : '<p style="text-align:center;color:var(--muted);padding:24px;">لا توجد مهام في هذا التصنيف.</p>';
+  }
+
+  function renderReportsModule() {
+    const kpiRow = document.getElementById("reports-kpi-row");
+    const funnelBox = document.getElementById("reports-funnel-box");
+    const divBox = document.getElementById("reports-divisions-box");
+    if (!kpiRow || !funnelBox || !divBox) return;
+    ensureWorkspaceInitialized();
+
+    const cards = getUnifiedPipelineCards();
+    const totalDealsVal = (wsData.deals || []).reduce(function (s, d) { return s + Number(d.value || 0); }, 0);
+    const totalWorks = (metaData.divisions || []).reduce(function (s, d) { return s + (Array.isArray(d.works) ? d.works.length : 0); }, 0);
+
+    kpiRow.innerHTML =
+      '<div class="v-stat-card"><div class="vsc-icon is-blue">📊</div><div class="vsc-info"><span>إجمالي قيمة التعاقدات</span><strong dir="ltr">' + fmtEgp(totalDealsVal) + "</strong><small>في سجل المقايسات</small></div></div>" +
+      '<div class="v-stat-card"><div class="vsc-icon is-teal">🏗️</div><div class="vsc-info"><span>المشاريع المنفذة بالموقع</span><strong dir="ltr">' + dbCompletedProjects + "</strong><small>منشورة للعملاء</small></div></div>" +
+      '<div class="v-stat-card"><div class="vsc-icon is-violet">🖼️</div><div class="vsc-info"><span>إجمالي صور أعمال الأقسام</span><strong dir="ltr">' + totalWorks + "</strong><small>موزعة على " + (metaData.divisions || []).length + " قسم</small></div></div>" +
+      '<div class="v-stat-card"><div class="vsc-icon is-amber">📅</div><div class="vsc-info"><span>المواعيد والمهام النشطة</span><strong dir="ltr">' + ((wsData.events || []).length + (wsData.tasks || []).length) + "</strong><small>معاينات ومهام هندسية</small></div></div>";
+
+    const stages = [
+      { k: "new", lbl: "طلبات جديدة", col: "#64748B" },
+      { k: "contacted", lbl: "تم التواصل", col: "#2454C5" },
+      { k: "inspection", lbl: "جاري المعاينة ورفع المقاسات", col: "#C97D2E" },
+      { k: "contracted", lbl: "تم التعاقد والتنفيذ", col: "#16804A" }
+    ];
+    const maxS = Math.max(1, cards.length);
+    funnelBox.innerHTML = '<div class="v-hbar-chart-box">' + stages.map(function (st) {
+      const cnt = cards.filter(function (c) { return c.stage === st.k; }).length;
+      const pct = Math.max(8, Math.round((cnt / maxS) * 100));
+      return '<div class="vhbar-row"><span class="vhbar-lbl">' + st.lbl + '</span><div class="vhbar-track"><div class="vhbar-fill" style="width:' + pct + "%;background:" + st.col + ';"></div></div><span class="vhbar-val">' + cnt + "</span></div>";
+    }).join("") + "</div>";
+
+    const divs = (metaData.divisions || []).slice(0, 6);
+    const maxW = Math.max.apply(null, divs.map(function (d) { return (d.works || []).length; }).concat([1]));
+    divBox.innerHTML = '<div class="v-hbar-chart-box">' + divs.map(function (d) {
+      const wc = (d.works || []).length;
+      const pct = Math.max(12, Math.round((wc / maxW) * 100));
+      return '<div class="vhbar-row"><span class="vhbar-lbl">' + esc(d.titleAr) + '</span><div class="vhbar-track"><div class="vhbar-fill" style="width:' + pct + '%;background:#2D8A80;"></div></div><span class="vhbar-val">' + wc + " صور</span></div>";
+    }).join("") + "</div>";
+  }
+
+  function renderEnterpriseModules() {
+    renderCommandCenter();
+    renderKanbanBoard();
+    renderContactsModule();
+    renderCompaniesModule();
+    renderDealsModule();
+    renderCallsModule();
+    renderCalendarModule();
+    renderTasksModule();
+    renderReportsModule();
+  }
+
+  /* ---- UNIVERSAL WORKSPACE MODAL ---- */
+  function openWsModal(title, fieldsHtml, onSubmit) {
+    const modal = document.getElementById("ws-modal");
+    const form = document.getElementById("ws-modal-form");
+    document.getElementById("ws-modal-title").textContent = title;
+    form.innerHTML = fieldsHtml + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button type="button" class="btn btn-outline" id="ws-modal-cancel">إلغاء</button><button type="submit" class="btn btn-primary">حفظ</button></div>';
+    modal.classList.remove("hidden");
+    document.getElementById("ws-modal-cancel").onclick = function () { modal.classList.add("hidden"); };
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      await onSubmit(new FormData(form));
+      modal.classList.add("hidden");
+    };
+  }
+
+  function applyAdminI18n() {
+    const dict = {
+      ar: {
+        brandTitle: "البتول", liveSite: "الموقع الحي", navMenu: "القائمة الرئيسية",
+        navCommand: "مركز القيادة", navPipeline: "مسار المبيعات", navProjects: "المشاريع المنفذة", navInbox: "Inbox الرسائل",
+        grpWebsite: "إدارة الموقع • WEBSITE", navHome: "واجهة الموقع (Home)", navDivisions: "الأقسام التخصصية", navSocial: "السوشيال واللوكيشن",
+        grpRel: "العلاقات • RELATIONSHIPS", navContacts: "العملاء وجهات الاتصال", navCompanies: "الشركات والمطورين", navDeals: "التعاقدات والمقايسات",
+        grpWork: "العمل • WORK", navCalls: "المكالمات والمتابعات", navCalendar: "التقويم والمعاينات", navTasks: "المهام الهندسية",
+        grpOperate: "التشغيل • OPERATE", navReports: "التقارير والتحليلات", navSettings: "الإعدادات والفريق", navLogout: "تسجيل الخروج"
+      },
+      en: {
+        brandTitle: "El-Batoul", liveSite: "Live Site", navMenu: "Navigation",
+        navCommand: "Command Center", navPipeline: "Sales Pipeline", navProjects: "Projects Delivery", navInbox: "Inbox",
+        grpWebsite: "WEBSITE CMS", navHome: "Website Home", navDivisions: "Divisions (12)", navSocial: "Social & Location",
+        grpRel: "RELATIONSHIPS", navContacts: "Contacts & Clients", navCompanies: "Companies", navDeals: "Deals & Contracts",
+        grpWork: "WORK", navCalls: "Calls", navCalendar: "Calendar", navTasks: "Tasks",
+        grpOperate: "OPERATE", navReports: "Reports", navSettings: "Settings & Team", navLogout: "Sign Out"
+      }
+    };
+    const d = dict[adminLang] || dict.ar;
+    document.documentElement.lang = adminLang;
+    document.documentElement.dir = adminLang === "en" ? "ltr" : "rtl";
+    const lbl = document.getElementById("admin-lang-lbl");
+    if (lbl) lbl.textContent = adminLang === "en" ? "AR" : "EN";
+    document.querySelectorAll("[data-i18n-adm]").forEach(function (el) {
+      const k = el.getAttribute("data-i18n-adm");
+      if (d[k]) el.textContent = d[k];
+    });
+  }
+
   function renderAdminAll() {
+    ensureWorkspaceInitialized();
     ensureHeroSlidesInitialized();
     ensureMarqueeInitialized();
     renderHeroSlidesManager();
@@ -1293,17 +2081,27 @@
     renderServicesPane();
     renderInboxPane();
     refreshKpis();
+    renderEnterpriseModules();
     setSaveState("saved");
   }
 
   /* ================= NAVIGATION ================= */
   const HEADERS = {
-    home: ["Home", "اختر القسم اللي عايز تعدّله من الأزرار بالأعلى"],
-    projects: ["المشاريع المنفذة", "اضغط على أي مشروع لتعديله أو أضف مشروعاً جديداً"],
-    divisions: ["الأقسام", "افتح أي قسم لإضافة صور الشغل الجديدة دفعة واحدة"],
-    social: ["السوشيال ميديا", "روابط التواصل الاجتماعي والأرقام ولوكيشن المعرض"],
-    inbox: ["Inbox", "كل رسائل وطلبات العملاء من واتساب وجيميل"],
-    "admin-only": ["الأدمن فقط", "حسابك وكلمة المرور وإدارة فريق العمل"]
+    command: ["مركز القيادة والمبيعات", "متابعة التعاقدات، المشاريع المنفذة، المعاينات، وأداء الموقع المباشر", "لوحة المعلومات"],
+    pipeline: ["مسار المبيعات والمعاينات (Kanban)", "تتبع مراحل طلبات العملاء والتعاقدات بالسحب والإفلات", "المبيعات"],
+    inbox: ["صندوق رسائل وطلبات العملاء (Inbox)", "جميع الرسائل الواردة من الموقع الرسمي عبر واتساب وجيميل", "التواصل"],
+    home: ["واجهة الموقع الرئيسي (Home)", "إدارة الأرقام، الصور المتحركة الـ 6، الشريط المتحرك، وتعريف الشركة", "إدارة الموقع"],
+    projects: ["المشاريع المنفذة", "إدارة وترتيب المشاريع المنفذة والصور والفيديوهات والتصنيفات", "إدارة الموقع"],
+    divisions: ["الأقسام التخصصية الـ 12", "تعديل أسماء وصور الأقسام ورفع ألبومات الأعمال دفعة واحدة", "إدارة الموقع"],
+    social: ["السوشيال ميديا ولوكيشن المعرض", "تحديث الأرقام الرسمية وروابط التواصل وخريطة Google Maps", "إدارة الموقع"],
+    contacts: ["العملاء وجهات الاتصال", "قاعدة بيانات العملاء وأرقام التواصل المباشر", "العلاقات"],
+    companies: ["الشركات والمطورين", "سجل شركات التطوير العقاري وشركاء النجاح", "العلاقات"],
+    deals: ["التعاقدات والمقايسات", "إدارة العقود المالية ومراحل التنفيذ والتسليم", "العلاقات"],
+    calls: ["سجل المكالمات والمتابعات", "توثيق الاتصالات الهاتفية وملاحظات خدمة العملاء", "العمل"],
+    calendar: ["التقويم ومواعيد المعاينات", "جدولة المعاينات الهندسية، رفع المقاسات، ومواعيد التركيب", "العمل"],
+    tasks: ["المهام الهندسية والتنفيذية", "متابعة مهام المكتب الفني والمصنع والتركيبات", "العمل"],
+    reports: ["التقارير والتحليلات", "مؤشرات التحويل وتغطية الأقسام وتصدير التقارير", "التشغيل"],
+    "admin-only": ["الإعدادات وفريق الإدارة", "بيانات الحساب، المشرفين، المساحة والنسخ الاحتياطي", "التشغيل"]
   };
 
   function switchTab(tabId) {
@@ -1313,17 +2111,27 @@
       setSaveState("saved");
     }
     activeTab = tabId;
-    document.querySelectorAll("#sidebar-nav .sb-link[data-tab]").forEach(function (b) {
+    if (tabId !== "inbox") inboxMobileReaderOpen = false;
+    document.querySelectorAll("#sidebar-nav .sb-link[data-tab], #mobile-bottom-nav .vmb-btn[data-tab]").forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-tab") === tabId);
     });
     document.querySelectorAll(".cms-pane").forEach(function (p) { p.classList.toggle("hidden", p.id !== "pane-" + tabId); });
-    const h = HEADERS[tabId] || HEADERS.home;
+    const h = HEADERS[tabId] || HEADERS.command;
     document.getElementById("topbar-title").textContent = h[0];
     document.getElementById("topbar-sub").textContent = h[1];
+    const codeEl = document.getElementById("topbar-code");
+    if (codeEl) codeEl.textContent = h[2] || "لوحة التحكم";
+    const crumbEl = document.getElementById("topbar-crumb");
+    if (crumbEl) crumbEl.textContent = h[0];
+
+    if (tabId === "command") renderCommandCenter();
+    if (tabId === "pipeline") renderKanbanBoard();
     if (tabId === "projects") showProjectsGallery();
     if (tabId === "divisions") showDivisionsGallery();
     if (tabId === "social") updateAdminMapPreview();
     if (tabId === "inbox") loadLeadsInbox(true);
+    if (tabId === "calendar") renderCalendarModule();
+    if (tabId === "reports") renderReportsModule();
     if (tabId === "admin-only") { applyUserRoleUI(); loadAdminsList(); loadSystemPanel(true); }
   }
 
@@ -1349,7 +2157,9 @@
         localStorage.setItem("elbatoul_admin_token", authToken);
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("admin-pw").value = "";
-        applyUserRoleUI(); await loadLeadsInbox(true);
+        applyUserRoleUI();
+        await loadWorkspaceData();
+        await loadLeadsInbox(true);
         if (currentUser && currentUser.role === "superadmin") {
           await loadAdminsList();
           await loadSystemPanel(true);
@@ -2066,56 +2876,540 @@
       }
     });
 
-    // Inbox Events (4-Stage Sales CRM + Internal Notes + CSV Export)
+    // 3-Pane Inbox Events (Master-Detail Mailbox + Star + Calendar/Contact Conversion + CSV)
     document.getElementById("inbox-search").addEventListener("input", function (e) { leadsSearchQuery = e.target.value; renderInboxPane(); });
     document.getElementById("leads-filter-bar").addEventListener("click", function (e) {
       const b = e.target.closest("[data-lfilter]"); if (!b) return;
       leadsFilter = b.getAttribute("data-lfilter");
-      document.querySelectorAll("#leads-filter-bar .cat-pill").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+      document.querySelectorAll("#leads-filter-bar [data-lfilter]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
       renderInboxPane();
     });
     document.getElementById("refresh-leads-btn").addEventListener("click", function () { loadLeadsInbox(false); });
     document.getElementById("export-leads-csv-btn").addEventListener("click", exportLeadsToCsv);
+
     const leadsBox = document.getElementById("leads-list-container");
-    leadsBox.addEventListener("change", async function (e) {
-      const sel = e.target.closest("[data-lead-status-sel]");
-      if (!sel) return;
-      const id = Number(sel.getAttribute("data-lead-status-sel"));
-      const nextStatus = sel.value;
-      const res = await fetch(apiUrl("/api/leads/status"), {
-        method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ id: id, status: nextStatus })
-      });
-      if (res.ok) { await loadLeadsInbox(true); showToast("تم تحديث حالة الطلب ✓"); }
+    leadsBox.addEventListener("click", function (e) {
+      const item = e.target.closest("[data-select-lead]");
+      if (item) {
+        selectedLeadId = item.getAttribute("data-select-lead");
+        if (window.innerWidth < 1040) inboxMobileReaderOpen = true;
+        renderInboxPane();
+      }
     });
-    leadsBox.addEventListener("keydown", async function (e) {
-      const inp = e.target.closest("[data-lead-note-input]");
-      if (!inp || e.key !== "Enter") return;
-      e.preventDefault();
-      const id = Number(inp.getAttribute("data-lead-note-input"));
-      const res = await fetch(apiUrl("/api/leads/status"), {
-        method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ id: id, adminNote: inp.value.trim() })
+
+    const readerPane = document.getElementById("vm-reader-pane");
+    if (readerPane) {
+      readerPane.addEventListener("click", function (e) {
+        if (e.target.closest("#vm-mob-back-btn")) {
+          inboxMobileReaderOpen = false;
+          renderInboxPane();
+        }
       });
-      if (res.ok) { await loadLeadsInbox(true); showToast("تم حفظ ملاحظة المتابعة ✓"); }
+      readerPane.addEventListener("change", async function (e) {
+        const sel = e.target.closest("[data-lead-status-sel]");
+        if (!sel) return;
+        const id = sel.getAttribute("data-lead-status-sel");
+        const nextStatus = sel.value;
+        const loc = leadsList.find(function (x) { return String(x.id) === String(id); });
+        if (loc) loc.status = nextStatus;
+        if (serverOnline && authToken && !isNaN(Number(id))) {
+          await fetch(apiUrl("/api/leads/status"), {
+            method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ id: Number(id), status: nextStatus })
+          });
+          await loadLeadsInbox(true);
+        } else {
+          renderInboxPane();
+          renderEnterpriseModules();
+        }
+        showToast("تم تحديث مرحلة الطلب ✓");
+      });
+
+      readerPane.addEventListener("click", async function (e) {
+        const stBtn = e.target.closest("[data-star-lead]");
+        if (stBtn) {
+          const sid = String(stBtn.getAttribute("data-star-lead"));
+          if (starredLeadIds.includes(sid)) starredLeadIds = starredLeadIds.filter(function (x) { return x !== sid; });
+          else starredLeadIds.push(sid);
+          try { localStorage.setItem("elbatoul_starred_leads", JSON.stringify(starredLeadIds)); } catch (_) {}
+          renderInboxPane();
+          return;
+        }
+        const ns = e.target.closest("[data-lead-note-save]");
+        if (ns) {
+          const id = ns.getAttribute("data-lead-note-save");
+          const inp = readerPane.querySelector('[data-lead-note-input="' + id + '"]');
+          const noteVal = inp ? inp.value.trim() : "";
+          const loc = leadsList.find(function (x) { return String(x.id) === String(id); });
+          if (loc) loc.admin_note = noteVal;
+          if (serverOnline && authToken && !isNaN(Number(id))) {
+            await fetch(apiUrl("/api/leads/status"), {
+              method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+              body: JSON.stringify({ id: Number(id), adminNote: noteVal })
+            });
+            await loadLeadsInbox(true);
+          }
+          showToast("تم حفظ ملاحظة المتابعة ✓");
+          return;
+        }
+        const toCal = e.target.closest("[data-lead-to-cal]");
+        if (toCal) {
+          const lid = toCal.getAttribute("data-lead-to-cal");
+          const l = leadsList.find(function (x) { return String(x.id) === String(lid); });
+          if (l) {
+            openWsModal("حجز موعد معاينة للعميل: " + (l.name || ""),
+              '<div class="f-field"><label>عنوان الموعد</label><input name="title" required value="' + esc("معاينة: " + (l.name || "") + (l.division ? " — " + l.division : "")) + '" /></div>' +
+              '<div class="fields-row-2"><div class="f-field"><label>التاريخ</label><input type="date" name="date" required value="' + isoDateOffset(1) + '" /></div>' +
+              '<div class="f-field"><label>الوقت</label><input name="time" value="12:00 م" /></div></div>' +
+              '<div class="f-field"><label>الموقع / العنوان</label><input name="location" value="' + esc(l.location || "") + '" /></div>',
+              async function (fd) {
+                wsData.events.unshift({ id: "ev-" + Date.now(), title: fd.get("title"), date: fd.get("date"), time: fd.get("time"), category: "inspection", location: fd.get("location") });
+                await saveWorkspaceData(false);
+                switchTab("calendar");
+              }
+            );
+          }
+          return;
+        }
+        const toCt = e.target.closest("[data-lead-to-contact]");
+        if (toCt) {
+          const lid = toCt.getAttribute("data-lead-to-contact");
+          const l = leadsList.find(function (x) { return String(x.id) === String(lid); });
+          if (l) {
+            wsData.contacts.unshift({ id: "ct-" + Date.now(), name: l.name || "عميل", phone: l.phone || "", email: l.email || "", company: l.division || "", city: l.location || "القاهرة", source: "Inbox الموقع" });
+            await saveWorkspaceData(true);
+            showToast("تم حفظ العميل في دليل العملاء ✓");
+          }
+          return;
+        }
+        const db = e.target.closest("[data-lead-del]");
+        if (db && confirm("حذف هذه الرسالة؟")) {
+          const id = db.getAttribute("data-lead-del");
+          leadsList = leadsList.filter(function (x) { return String(x.id) !== String(id); });
+          if (serverOnline && authToken && !isNaN(Number(id))) {
+            await fetch(apiUrl("/api/leads/status"), { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ id: Number(id), action: "delete" }) });
+            await loadLeadsInbox(true);
+          } else {
+            renderInboxPane();
+          }
+          showToast("تم الحذف ✓");
+        }
+      });
+    }
+
+    document.getElementById("vm-add-lead-btn").addEventListener("click", function () {
+      openWsModal("تسجيل رسالة / طلب تواصل يدوي",
+        '<div class="fields-row-2"><div class="f-field"><label>اسم العميل</label><input name="name" required placeholder="مثال: م. أحمد محمود" /></div>' +
+        '<div class="f-field"><label>رقم الهاتف</label><input name="phone" required dir="ltr" placeholder="010..." /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>القسم المطلوب</label><input name="division" placeholder="واجهات زجاجية / برجولات..." /></div>' +
+        '<div class="f-field"><label>المنطقة</label><input name="location" placeholder="التجمع الخامس / الشيخ زايد" /></div></div>' +
+        '<div class="f-field"><label>تفاصيل الطلب</label><textarea name="notes" rows="3" placeholder="تفاصيل المعاينة أو المقاسات..."></textarea></div>',
+        async function (fd) {
+          const payload = { name: fd.get("name"), phone: fd.get("phone"), email: "", division: fd.get("division"), location: fd.get("location"), notes: fd.get("notes"), channel: "whatsapp" };
+          if (serverOnline) {
+            await fetch(apiUrl("/api/leads"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            await loadLeadsInbox(true);
+          } else {
+            leadsList.unshift(Object.assign({ id: Date.now(), status: "new", created_at: new Date().toISOString() }, payload));
+            renderInboxPane();
+          }
+          renderEnterpriseModules();
+          showToast("تم تسجيل الطلب في الصندوق ✓");
+        }
+      );
     });
-    leadsBox.addEventListener("click", async function (e) {
-      const ns = e.target.closest("[data-lead-note-save]");
-      if (ns) {
-        const id = Number(ns.getAttribute("data-lead-note-save"));
-        const inp = leadsBox.querySelector('[data-lead-note-input="' + id + '"]');
-        const res = await fetch(apiUrl("/api/leads/status"), {
-          method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ id: id, adminNote: inp ? inp.value.trim() : "" })
+
+    /* ================= ENTERPRISE MODULES & TOPBAR EVENTS ================= */
+    // Theme (Dark / Light), Sidebar Style (Minimal Light / Royal Navy), Language (AR / EN)
+    const savedTheme = localStorage.getItem("elbatoul_admin_theme") || "light";
+    const savedSbTheme = localStorage.getItem("elbatoul_admin_sb_theme") || "light";
+    function applyThemeUI(th) {
+      document.documentElement.setAttribute("data-theme", th);
+      document.getElementById("theme-ico-moon").classList.toggle("hidden", th === "dark");
+      document.getElementById("theme-ico-sun").classList.toggle("hidden", th !== "dark");
+      try { localStorage.setItem("elbatoul_admin_theme", th); } catch (_) {}
+    }
+    applyThemeUI(savedTheme);
+    document.documentElement.setAttribute("data-sb-theme", savedSbTheme);
+    applyAdminI18n();
+
+    document.getElementById("theme-toggle-btn").addEventListener("click", function () {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyThemeUI(cur);
+    });
+    document.getElementById("sb-style-toggle-btn").addEventListener("click", function () {
+      const next = document.documentElement.getAttribute("data-sb-theme") === "navy" ? "light" : "navy";
+      document.documentElement.setAttribute("data-sb-theme", next);
+      try { localStorage.setItem("elbatoul_admin_sb_theme", next); } catch (_) {}
+      showToast(next === "navy" ? "القائمة الجانبية: الكحلي الملكي" : "القائمة الجانبية: الوضع الأبيض الهادئ");
+    });
+    document.getElementById("admin-lang-toggle").addEventListener("click", function () {
+      adminLang = adminLang === "ar" ? "en" : "ar";
+      try { localStorage.setItem("elbatoul_admin_lang", adminLang); } catch (_) {}
+      applyAdminI18n();
+    });
+    document.getElementById("fullscreen-toggle-btn").addEventListener("click", function () {
+      if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+      else if (document.exitFullscreen) document.exitFullscreen();
+    });
+    document.getElementById("top-notif-btn").addEventListener("click", function () { switchTab("inbox"); });
+    document.getElementById("top-user-chip").addEventListener("click", function () {
+      if (currentUser && currentUser.role === "editor") return;
+      switchTab("admin-only");
+    });
+
+    // Global Command Search (Ctrl+K)
+    const cmdInput = document.getElementById("global-cmd-input");
+    const cmdResults = document.getElementById("global-cmd-results");
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (cmdInput) cmdInput.focus();
+      }
+    });
+    if (cmdInput && cmdResults) {
+      cmdInput.addEventListener("input", function () {
+        const q = cmdInput.value.trim().toLowerCase();
+        if (!q) { cmdResults.classList.add("hidden"); return; }
+        const hits = [];
+        Object.keys(HEADERS).forEach(function (tab) {
+          if (HEADERS[tab][0].toLowerCase().indexOf(q) !== -1 || tab.indexOf(q) !== -1) {
+            hits.push({ label: HEADERS[tab][0], sub: "قسم باللوحة", tab: tab });
+          }
         });
-        if (res.ok) { await loadLeadsInbox(true); showToast("تم حفظ ملاحظة المتابعة ✓"); }
+        (projItems || []).forEach(function (p) {
+          if ((p.titleAr || "").toLowerCase().indexOf(q) !== -1) hits.push({ label: p.titleAr, sub: "مشروع منفذ", tab: "projects" });
+        });
+        ((wsData && wsData.contacts) || []).forEach(function (c) {
+          if ((c.name || "").toLowerCase().indexOf(q) !== -1 || (c.phone || "").indexOf(q) !== -1) hits.push({ label: c.name, sub: "عميل • " + (c.phone || ""), tab: "contacts" });
+        });
+        ((wsData && wsData.deals) || []).forEach(function (d) {
+          if ((d.title || "").toLowerCase().indexOf(q) !== -1) hits.push({ label: d.title, sub: "تعاقد • " + fmtEgp(d.value), tab: "deals" });
+        });
+        cmdResults.innerHTML = hits.length
+          ? hits.slice(0, 8).map(function (h) {
+              return '<button type="button" class="vt-cmd-item" data-cmd-jump="' + esc(h.tab) + '"><span>' + esc(h.label) + "</span><small>" + esc(h.sub) + "</small></button>";
+            }).join("")
+          : '<div style="padding:10px;font-size:0.79rem;color:var(--muted);text-align:center;">لا توجد نتائج مطابقة</div>';
+        cmdResults.classList.remove("hidden");
+      });
+      cmdResults.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-cmd-jump]");
+        if (b) { switchTab(b.getAttribute("data-cmd-jump")); cmdResults.classList.add("hidden"); cmdInput.value = ""; }
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".vt-search-wrap")) cmdResults.classList.add("hidden");
+      });
+    }
+
+    // Modal Backdrop / Close
+    document.getElementById("ws-modal-close").addEventListener("click", function () { document.getElementById("ws-modal").classList.add("hidden"); });
+    document.getElementById("ws-modal-backdrop").addEventListener("click", function () { document.getElementById("ws-modal").classList.add("hidden"); });
+
+    // Jump links from KPI cards
+    document.addEventListener("click", function (e) {
+      const jp = e.target.closest("[data-jump-tab]");
+      if (jp) switchTab(jp.getAttribute("data-jump-tab"));
+    });
+
+    // Command Center Controls
+    document.getElementById("cmd-chart-period").addEventListener("change", renderCommandCenter);
+    document.getElementById("edit-targets-btn").addEventListener("click", function () {
+      ensureWorkspaceInitialized();
+      openWsModal("تعديل المستهدف الربع سنوي ومستهدف المشاريع",
+        '<div class="f-field"><label>المستهدف المالي الربع سنوي (ج.م)</label><input type="number" name="qTarget" required value="' + Number(wsData.targets.quarterlyTarget || 2500000) + '" /></div>' +
+        '<div class="f-field"><label>عدد المشاريع المستهدفة</label><input type="number" name="pTarget" required value="' + Number(wsData.targets.projectsTarget || 20) + '" /></div>',
+        async function (fd) {
+          wsData.targets.quarterlyTarget = Math.max(50000, Number(fd.get("qTarget") || 2500000));
+          wsData.targets.projectsTarget = Math.max(1, Number(fd.get("pTarget") || 20));
+          await saveWorkspaceData(false);
+        }
+      );
+    });
+
+    function openAddDealModal(defaultStage) {
+      openWsModal("إضافة تعاقد / مقايسة جديدة",
+        '<div class="f-field"><label>اسم التعاقد أو المشروع</label><input name="title" required placeholder="مثال: واجهات زجاجية فيلا التجمع" /></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>اسم العميل</label><input name="client" required placeholder="م. محمد..." /></div>' +
+        '<div class="f-field"><label>الشركة / الكمبوند</label><input name="company" placeholder="إعمار / سوديك..." /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>القسم الهندسي</label><input name="division" placeholder="كيرتن وول / برجولات..." /></div>' +
+        '<div class="f-field"><label>المنطقة</label><input name="area" placeholder="القاهرة الجديدة" /></div></div>' +
+        '<div class="fields-row-3"><div class="f-field"><label>القيمة (ج.م)</label><input type="number" name="value" value="250000" required /></div>' +
+        '<div class="f-field"><label>المرحلة</label><select name="stage">' +
+          '<option value="new"' + (defaultStage === "new" ? " selected" : "") + '>طلب جديد</option>' +
+          '<option value="contacted"' + (defaultStage === "contacted" ? " selected" : "") + '>تم التواصل</option>' +
+          '<option value="inspection"' + (defaultStage === "inspection" ? " selected" : "") + '>جاري المعاينة</option>' +
+          '<option value="contracted"' + (defaultStage === "contracted" ? " selected" : "") + '>تم التعاقد</option>' +
+        '</select></div>' +
+        '<div class="f-field"><label>تاريخ التسليم / المتابعة</label><input type="date" name="dueDate" value="' + isoDateOffset(10) + '" /></div></div>',
+        async function (fd) {
+          wsData.deals.unshift({
+            id: "dl-" + Date.now(),
+            title: fd.get("title"), client: fd.get("client"), company: fd.get("company"),
+            division: fd.get("division"), area: fd.get("area") || "القاهرة الجديدة",
+            value: Number(fd.get("value") || 0), stage: fd.get("stage") || "new",
+            priority: "high", dueDate: fd.get("dueDate")
+          });
+          await saveWorkspaceData(false);
+        }
+      );
+    }
+
+    const mobKbTabs = document.getElementById("kb-mobile-tabs");
+    if (mobKbTabs) {
+      mobKbTabs.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-kb-mstage]");
+        if (!b) return;
+        kbMobileStage = b.getAttribute("data-kb-mstage");
+        renderKanbanBoard();
+      });
+    }
+
+    const mobBnav = document.getElementById("mobile-bottom-nav");
+    if (mobBnav) {
+      mobBnav.addEventListener("click", function (e) {
+        if (e.target.closest("#bnav-more-btn")) {
+          document.body.classList.add("sb-mobile-open");
+          syncSidebarAria();
+          return;
+        }
+        const b = e.target.closest("[data-tab]");
+        if (b) {
+          switchTab(b.getAttribute("data-tab"));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    }
+
+    document.getElementById("cmd-quick-add-deal").addEventListener("click", function () { openAddDealModal("contracted"); });
+    document.getElementById("add-deal-btn").addEventListener("click", function () { openAddDealModal("new"); });
+    document.getElementById("kb-new-card-btn").addEventListener("click", function () { openAddDealModal("new"); });
+    document.getElementById("kb-toggle-view-btn").addEventListener("click", function (e) {
+      kbViewMode = kbViewMode === "board" ? "list" : "board";
+      e.currentTarget.textContent = kbViewMode === "board" ? "عرض كجدول (List view)" : "عرض كلوحة (Kanban)";
+      renderKanbanBoard();
+    });
+
+    // Kanban Drag & Drop + Stage Select + Delete Deal
+    let dragKbUid = null;
+    const kbBoard = document.getElementById("kanban-board-wrap");
+    kbBoard.addEventListener("dragstart", function (e) {
+      const card = e.target.closest("[data-kb-uid]");
+      if (!card) return;
+      dragKbUid = card.getAttribute("data-kb-uid");
+      card.classList.add("is-dragging");
+      if (e.dataTransfer) e.dataTransfer.setData("text/plain", dragKbUid);
+    });
+    kbBoard.addEventListener("dragover", function (e) {
+      const col = e.target.closest("[data-kb-col]");
+      if (!col || !dragKbUid) return;
+      e.preventDefault();
+      kbBoard.querySelectorAll(".kb-col").forEach(function (c) { c.classList.toggle("is-drag-over", c === col); });
+    });
+    kbBoard.addEventListener("drop", async function (e) {
+      const col = e.target.closest("[data-kb-col]");
+      kbBoard.querySelectorAll(".kb-col").forEach(function (c) { c.classList.remove("is-drag-over"); });
+      if (!col || !dragKbUid) return;
+      e.preventDefault();
+      const uid = dragKbUid; dragKbUid = null;
+      await updatePipelineCardStage(uid, col.getAttribute("data-kb-col"));
+    });
+    kbBoard.addEventListener("dragend", function () {
+      dragKbUid = null;
+      kbBoard.querySelectorAll(".is-dragging, .is-drag-over").forEach(function (x) { x.classList.remove("is-dragging", "is-drag-over"); });
+    });
+
+    document.addEventListener("change", async function (e) {
+      const sel = e.target.closest("[data-kb-stage-uid]");
+      if (sel) await updatePipelineCardStage(sel.getAttribute("data-kb-stage-uid"), sel.value);
+    });
+    document.addEventListener("click", async function (e) {
+      const dd = e.target.closest("[data-del-deal]");
+      if (dd && confirm("حذف هذا التعاقد؟")) {
+        wsData.deals = (wsData.deals || []).filter(function (x) { return x.id !== dd.getAttribute("data-del-deal"); });
+        await saveWorkspaceData(false);
+      }
+    });
+
+    // Contacts
+    document.getElementById("contacts-search").addEventListener("input", renderContactsModule);
+    document.getElementById("add-contact-btn").addEventListener("click", function () {
+      openWsModal("إضافة عميل جديد",
+        '<div class="fields-row-2"><div class="f-field"><label>اسم العميل</label><input name="name" required /></div>' +
+        '<div class="f-field"><label>رقم الهاتف</label><input name="phone" required dir="ltr" /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>البريد الإلكتروني</label><input name="email" dir="ltr" /></div>' +
+        '<div class="f-field"><label>الشركة / الكمبوند</label><input name="company" /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>المنطقة</label><input name="city" placeholder="التجمع / زايد..." /></div>' +
+        '<div class="f-field"><label>المصدر</label><input name="source" value="اتصال مباشر" /></div></div>',
+        async function (fd) {
+          wsData.contacts.unshift({ id: "ct-" + Date.now(), name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), company: fd.get("company"), city: fd.get("city"), source: fd.get("source") });
+          await saveWorkspaceData(false);
+        }
+      );
+    });
+    document.getElementById("contacts-tbody").addEventListener("click", async function (e) {
+      const del = e.target.closest("[data-del-contact]");
+      if (del && confirm("حذف جهة الاتصال؟")) {
+        wsData.contacts = wsData.contacts.filter(function (x) { return x.id !== del.getAttribute("data-del-contact"); });
+        await saveWorkspaceData(false);
+      }
+    });
+
+    // Companies (with 1-click Website Marquee Sync!)
+    document.getElementById("companies-search").addEventListener("input", renderCompaniesModule);
+    document.getElementById("add-company-btn").addEventListener("click", function () {
+      openWsModal("إضافة شركة / شريك نجاح جديد",
+        '<div class="f-field"><label>اسم الشركة أو المطور العقاري</label><input name="name" required placeholder="مثال: بالم هيلز للتعمير" /></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>القطاع</label><input name="sector" value="تطوير عقاري" /></div>' +
+        '<div class="f-field"><label>عدد المشاريع المشتركة</label><input type="number" name="projectsCount" value="1" /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>مسؤول التواصل</label><input name="contactPerson" /></div>' +
+        '<div class="f-field"><label>رقم الهاتف</label><input name="phone" dir="ltr" /></div></div>' +
+        '<div class="f-field"><label>المقر / المدينة</label><input name="city" value="القاهرة الجديدة" /></div>',
+        async function (fd) {
+          wsData.companies.unshift({ id: "co-" + Date.now(), name: fd.get("name"), sector: fd.get("sector"), projectsCount: Number(fd.get("projectsCount") || 1), contactPerson: fd.get("contactPerson"), phone: fd.get("phone"), city: fd.get("city") });
+          await saveWorkspaceData(false);
+        }
+      );
+    });
+    document.getElementById("companies-grid").addEventListener("click", async function (e) {
+      const mqBtn = e.target.closest("[data-company-to-mq]");
+      if (mqBtn) {
+        const co = (wsData.companies || []).find(function (x) { return x.id === mqBtn.getAttribute("data-company-to-mq"); });
+        if (co) {
+          ensureMarqueeInitialized();
+          const existsIdx = metaData.marqueeItems.findIndex(function (m) { return String(m.textAr || "").trim() === String(co.name || "").trim(); });
+          if (existsIdx >= 0) {
+            metaData.marqueeItems.splice(existsIdx, 1);
+            showToast("تمت إزالة الشركة من الشريط المتحرك");
+          } else {
+            metaData.marqueeItems.unshift({ id: "mq-" + Date.now(), textAr: co.name, textEn: "" });
+            showToast("تمت إضافة الشركة للشريط المتحرك بالموقع ✓");
+          }
+          renderMarqueeManager();
+          renderCompaniesModule();
+          await saveMetaOnly(true);
+        }
         return;
       }
-      const db = e.target.closest("[data-lead-del]");
-      if (db && confirm("حذف هذه الرسالة؟")) {
-        await fetch(apiUrl("/api/leads/status"), { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ id: Number(db.getAttribute("data-lead-del")), action: "delete" }) });
-        await loadLeadsInbox(true); showToast("تم الحذف ✓");
+      const del = e.target.closest("[data-del-company]");
+      if (del && confirm("حذف هذه الشركة؟")) {
+        wsData.companies = wsData.companies.filter(function (x) { return x.id !== del.getAttribute("data-del-company"); });
+        await saveWorkspaceData(false);
       }
+    });
+
+    // Calls
+    document.getElementById("add-call-btn").addEventListener("click", function () {
+      openWsModal("تسجيل مكالمة / متابعة هاتفية",
+        '<div class="fields-row-2"><div class="f-field"><label>اسم العميل</label><input name="contactName" required /></div>' +
+        '<div class="f-field"><label>رقم الهاتف</label><input name="phone" required dir="ltr" /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>نوع المكالمة</label><select name="direction"><option value="صادر">صادر</option><option value="وارد">وارد</option></select></div>' +
+        '<div class="f-field"><label>النتيجة</label><input name="outcome" value="تحديد موعد معاينة" /></div></div>' +
+        '<div class="f-field"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div>',
+        async function (fd) {
+          wsData.calls.unshift({ id: "cl-" + Date.now(), contactName: fd.get("contactName"), phone: fd.get("phone"), direction: fd.get("direction"), outcome: fd.get("outcome"), date: new Date().toLocaleString("ar-EG"), notes: fd.get("notes") });
+          await saveWorkspaceData(false);
+        }
+      );
+    });
+    document.getElementById("calls-tbody").addEventListener("click", async function (e) {
+      const del = e.target.closest("[data-del-call]");
+      if (del && confirm("حذف سجل المكالمة؟")) {
+        wsData.calls = wsData.calls.filter(function (x) { return x.id !== del.getAttribute("data-del-call"); });
+        await saveWorkspaceData(false);
+      }
+    });
+
+    // Calendar
+    function openAddEventModal(prefillDate) {
+      openWsModal("إضافة موعد معاينة أو تسليم بالتقويم",
+        '<div class="f-field"><label>عنوان الموعد</label><input name="title" required placeholder="مثال: معاينة ورفع مقاسات فيلا التجمع" /></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>التاريخ</label><input type="date" name="date" required value="' + (prefillDate || isoDateOffset(0)) + '" /></div>' +
+        '<div class="f-field"><label>الوقت</label><input name="time" value="11:00 ص" /></div></div>' +
+        '<div class="fields-row-2"><div class="f-field"><label>التصنيف</label><select name="category"><option value="inspection">معاينة ورفع مقاسات</option><option value="delivery">توريد وتركيب</option><option value="meeting">اجتماع تعاقد</option></select></div>' +
+        '<div class="f-field"><label>الموقع</label><input name="location" placeholder="التجمع / الشيخ زايد..." /></div></div>',
+        async function (fd) {
+          wsData.events.push({ id: "ev-" + Date.now(), title: fd.get("title"), date: fd.get("date"), time: fd.get("time"), category: fd.get("category"), location: fd.get("location") });
+          await saveWorkspaceData(false);
+        }
+      );
+    }
+    document.getElementById("add-cal-event-btn").addEventListener("click", function () { openAddEventModal(); });
+    document.getElementById("cal-prev-btn").addEventListener("click", function () { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendarModule(); });
+    document.getElementById("cal-next-btn").addEventListener("click", function () { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendarModule(); });
+    document.getElementById("cal-today-btn").addEventListener("click", function () { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCalendarModule(); });
+    document.getElementById("cal-cat-filter").addEventListener("change", renderCalendarModule);
+    document.querySelector(".v-cal-view-switch").addEventListener("click", function (e) {
+      const b = e.target.closest("[data-cal-view]"); if (!b) return;
+      calViewMode = b.getAttribute("data-cal-view");
+      document.querySelectorAll(".v-cal-view-switch button").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+      renderCalendarModule();
+    });
+    document.getElementById("cal-grid-container").addEventListener("click", function (e) {
+      const del = e.target.closest("[data-del-event]");
+      if (del) return;
+      const cell = e.target.closest("[data-cal-day]");
+      if (cell) openAddEventModal(cell.getAttribute("data-cal-day"));
+    });
+    document.getElementById("pane-calendar").addEventListener("click", async function (e) {
+      const del = e.target.closest("[data-del-event]");
+      if (del && confirm("حذف هذا الموعد؟")) {
+        wsData.events = wsData.events.filter(function (x) { return x.id !== del.getAttribute("data-del-event"); });
+        await saveWorkspaceData(false);
+      }
+    });
+
+    // Tasks
+    document.getElementById("tasks-filter-pills").addEventListener("click", function (e) {
+      const b = e.target.closest("[data-tfilter]"); if (!b) return;
+      tasksFilter = b.getAttribute("data-tfilter");
+      document.querySelectorAll("#tasks-filter-pills .cat-pill").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+      renderTasksModule();
+    });
+    document.getElementById("add-task-btn").addEventListener("click", function () {
+      openWsModal("إضافة مهمة هندسية / تنفيذية جديدة",
+        '<div class="f-field"><label>وصف المهمة</label><input name="title" required placeholder="مثال: مراجعة مقاسات زجاج السيكوريت" /></div>' +
+        '<div class="fields-row-3"><div class="f-field"><label>المسؤول</label><input name="assignee" value="المكتب الفني" /></div>' +
+        '<div class="f-field"><label>الأولوية</label><select name="priority"><option value="normal">عادي</option><option value="high">عاجل</option></select></div>' +
+        '<div class="f-field"><label>تاريخ الاستحقاق</label><input type="date" name="dueDate" value="' + isoDateOffset(3) + '" /></div></div>',
+        async function (fd) {
+          wsData.tasks.unshift({ id: "tk-" + Date.now(), title: fd.get("title"), assignee: fd.get("assignee"), priority: fd.get("priority"), dueDate: fd.get("dueDate"), status: "doing" });
+          await saveWorkspaceData(false);
+        }
+      );
+    });
+    document.getElementById("tasks-list-box").addEventListener("change", async function (e) {
+      const chk = e.target.closest("[data-toggle-task]");
+      if (!chk) return;
+      const tk = (wsData.tasks || []).find(function (x) { return x.id === chk.getAttribute("data-toggle-task"); });
+      if (tk) { tk.status = chk.checked ? "done" : "doing"; await saveWorkspaceData(true); }
+    });
+    document.getElementById("tasks-list-box").addEventListener("click", async function (e) {
+      const del = e.target.closest("[data-del-task]");
+      if (del && confirm("حذف هذه المهمة؟")) {
+        wsData.tasks = wsData.tasks.filter(function (x) { return x.id !== del.getAttribute("data-del-task"); });
+        await saveWorkspaceData(false);
+      }
+    });
+
+    // Reports CSV Export
+    document.getElementById("export-full-report-btn").addEventListener("click", function () {
+      ensureWorkspaceInitialized();
+      const lines = ["\uFEFFالقسم,البيان,القيمة"];
+      lines.push("المشاريع,إجمالي المشاريع المنفذة," + dbCompletedProjects);
+      (wsData.deals || []).forEach(function (d) {
+        lines.push('التعاقدات,"' + String(d.title || "").replace(/"/g, '""') + '",' + Number(d.value || 0));
+      });
+      (metaData.divisions || []).forEach(function (d) {
+        lines.push('الأقسام,"' + String(d.titleAr || "").replace(/"/g, '""') + '",' + ((d.works || []).length) + " صور");
+      });
+      const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "elbatoul-report-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("تم تصدير التقرير الشامل ✓");
     });
 
     // System Panel (Storage Meter, Orphan Cleanup, Backup Download & Activity Log)
